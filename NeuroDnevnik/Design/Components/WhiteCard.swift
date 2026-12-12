@@ -12,6 +12,8 @@ struct WhiteCard<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .foregroundStyle(ND.C.graphite)
             .background(RoundedRectangle(cornerRadius: ND.R.card).fill(ND.C.clinic))
+            // Controls (toggles) on a white card need light-mode contrast.
+            .environment(\.colorScheme, .light)
     }
 }
 
