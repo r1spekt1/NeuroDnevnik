@@ -11,7 +11,9 @@ nonisolated struct RuleBasedExtractor: Extractor {
     }
 
     func extractSync(_ text: String, now: Date) -> AttackDraft {
+        // The recognizer writes clock times in digits ("od 7:30"): keep them as one token ("7h30").
         let norm = TextNormalizer.normalize(text)
+            .replacingOccurrences(of: #"(\d{1,2})[:.](\d{2})\b"#, with: "$1h$2", options: .regularExpression)
         let clauses = norm
             .split { ".,;!?\n".contains($0) }
             .map { TextNormalizer.tokens(String($0)) }
@@ -140,9 +142,14 @@ nonisolated struct RuleBasedExtractor: Extractor {
     private func sleepTrigger(clauses: [[String]]) -> (short: Bool, hours: Double?) {
         for clause in clauses {
             guard let i = clause.firstIndex(where: { $0.hasPrefix("spava") || $0.hasPrefix("nespava") || $0.hasPrefix("naspava") || $0 == "sna" }) else { continue }
+            // The number closest to the sleep word ("spavala pet sati").
             var hours: Double?
+            var bestDistance = Int.max
             for j in clause.indices {
-                if let (n, _) = Numbers.parse(clause, at: j), n > 0, n <= 14 { hours = n; break }
+                if let (n, _) = Numbers.parse(clause, at: j), n > 0, n <= 14, abs(j - i) < bestDistance {
+                    hours = n
+                    bestDistance = abs(j - i)
+                }
             }
             let fewWords: Set<String> = ["malo", "nista", "skoro", "lose", "slabo", "nisam"]
             let short = (hours.map { $0 < 6 } ?? false) || clause.contains { fewWords.contains($0) } || clause[i].hasPrefix("nespava")
@@ -278,18 +285,18 @@ nonisolated struct RuleBasedExtractor: Extractor {
                     start = start ?? at(8, 0, daysAgo: 0, now: now)
                 } else if next == "sinoc" {
                     start = start ?? at(22, 0, daysAgo: 1, now: now)
-                } else if let (h, used) = Numbers.parse(tokens, at: i + 1), h == h.rounded(), (0...24).contains(Int(h)) {
-                    let after = i + 1 + used
+                } else if let c = clock(tokens, at: i + 1) {
+                    let after = i + 1 + c.used
                     let unit = after < tokens.count ? tokens[after] : ""
                     if !(unit.hasPrefix("mg") || unit.hasPrefix("deset") || unit.hasPrefix("minut")) {
                         let part = dayPart(at: after)
-                        let s = resolve(hour: Int(h), minute: 0, part: part, now: now)
+                        let s = resolve(hour: c.hour, minute: c.minute, part: part, now: now)
                         start = start ?? s
                         // "od devet do jedanaest"
-                        if after < tokens.count, tokens[after] == "do", let (h2, _) = Numbers.parse(tokens, at: after + 1) {
-                            var span = Int(h2) - Int(h)
-                            if span <= 0 { span += 12 }
-                            duration = duration ?? span * 60
+                        if after < tokens.count, tokens[after] == "do", let end = clock(tokens, at: after + 1) {
+                            var span = (end.hour * 60 + end.minute) - (c.hour * 60 + c.minute)
+                            if span <= 0 { span += 12 * 60 }
+                            duration = duration ?? span
                         }
                     }
                 }
@@ -308,24 +315,25 @@ nonisolated struct RuleBasedExtractor: Extractor {
                 let yesterday = window.contains("juce") || window.contains("sinoc")
                 let evening = window.contains { $0.hasPrefix("uvec") || $0 == "sinoc" || $0.hasPrefix("popodn") }
                 var hour: Int?
+                var minute = 0
                 for (k, w) in window.enumerated() where w == "oko" || w == "u" {
-                    if let (h, _) = Numbers.parse(window, at: k + 1), (1...24).contains(Int(h)) { hour = Int(h); break }
+                    if let c = clock(window, at: k + 1), (1...24).contains(c.hour) { hour = c.hour; minute = c.minute; break }
                 }
                 if yesterday || evening || hour != nil {
                     var h = hour ?? (evening ? 22 : 8)
                     if evening && h < 12 { h += 12 }
-                    start = start ?? (yesterday ? at(h, 0, daysAgo: 1, now: now)
-                                      : resolve(hour: h, minute: 0, part: evening ? .evening : nil, now: now))
+                    start = start ?? (yesterday ? at(h, minute, daysAgo: 1, now: now)
+                                      : resolve(hour: h, minute: minute, part: evening ? .evening : nil, now: now))
                 } else if window.contains("jutros") {
                     start = start ?? at(8, 0, daysAgo: 0, now: now)
                 }
             }
 
             // "u 7", "u sedam ujutru"
-            if t == "u", let (h, used) = Numbers.parse(tokens, at: i + 1), h == h.rounded(), (1...24).contains(Int(h)) {
-                let unit = i + 1 + used < tokens.count ? tokens[i + 1 + used] : ""
+            if t == "u", let c = clock(tokens, at: i + 1), (1...24).contains(c.hour) {
+                let unit = i + 1 + c.used < tokens.count ? tokens[i + 1 + c.used] : ""
                 if !unit.hasPrefix("minut") && !unit.hasPrefix("sat") || unit == "sati" {
-                    start = start ?? resolve(hour: Int(h), minute: 0, part: dayPart(at: i + 1 + used), now: now)
+                    start = start ?? resolve(hour: c.hour, minute: c.minute, part: dayPart(at: i + 1 + c.used), now: now)
                 }
             }
 
@@ -346,6 +354,18 @@ nonisolated struct RuleBasedExtractor: Extractor {
             i += 1
         }
         return (start, duration)
+    }
+
+    /// "7h30" (from "7:30") → (7, 30, 1); otherwise a whole number of hours → (h, 0, used).
+    private func clock(_ tokens: [String], at i: Int) -> (hour: Int, minute: Int, used: Int)? {
+        guard i >= 0, i < tokens.count else { return nil }
+        let t = tokens[i]
+        if let r = t.range(of: #"^(\d{1,2})h(\d{2})$"#, options: .regularExpression), r.lowerBound == t.startIndex {
+            let parts = t.split(separator: "h").compactMap { Int($0) }
+            if parts.count == 2, (0...24).contains(parts[0]), (0...59).contains(parts[1]) { return (parts[0], parts[1], 1) }
+        }
+        if let (h, used) = Numbers.parse(tokens, at: i), h == h.rounded(), (0...24).contains(Int(h)) { return (Int(h), 0, used) }
+        return nil
     }
 
     /// "20 minuta" → 20, "dva sata" → 120, "sat vremena" → 60, "pola sata" → 30.

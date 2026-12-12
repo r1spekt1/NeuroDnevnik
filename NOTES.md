@@ -48,6 +48,15 @@ Svi brojevi se računaju iz podataka i slažu se sa `expected_stats`:
 - **Boje:** samo paleta iz `design/Theme.swift`; dodate su dvije nijanse koje postoje u `mockups.html` (`#E6ECF0` linije i `#2D3E4E` tekst na papiru izvještaja).
 - **Govor:** Apple Speech sa `hr-HR` (srpski/crnogorski ne postoje). „Bez interneta“ se prikazuje samo kad je prepoznavanje na uređaju.
 
+## Govor u tekst (izmjereno na iPhoneu 14, iOS 27.2.1)
+
+- Koristi se Apple Speech (`SFSpeechRecognizer`, `hr-HR`) sa djelimičnim rezultatima; na iPhoneu 14 radi **na uređaju** (bez interneta). Srpski, bosanski i crnogorski ne postoje ni u jednom Apple API-ju za govor; najbliži je hrvatski.
+- **Pauze:** poslije svake pauze prepoznavač zatvori rečenicu i sljedeći rezultat kreće od praznog teksta. Ranije je ostajala samo posljednja rečenica. `TranscriptAccumulator` sada čuva sve rečenice (testirano redoslijedom rezultata snimljenim na telefonu).
+- Prepoznavač piše vrijeme i sate ciframa („od 7:30“, „5 h“); pravila to sada čitaju.
+- U simulatoru prepoznavanje „na uređaju“ za hr-HR prijavljuje podršku, ali se ne pokrene („Failed to initialize recognizer“); testirati na telefonu.
+- Nazivi lijekova se loše prepoznaju (sintetički snimak: „sumatriptan“ → „suma“). Dodate su kontekstne riječi (`contextualStrings`: lijekovi iz rječnika, „aura“, „šestica“ …); na tom snimku nisu pomogle, za pravi glas nije izmjereno.
+- iOS 26 `SpeechAnalyzer`: `DictationTranscriber` podržava `hr_HR`, `SpeechTranscriber` ne. Moguća zamjena za `SFSpeechRecognizer` (napravljen za dugo diktiranje sa pauzama); nije urađeno.
+
 ## Šta ne radi u simulatoru (radi rezervno rješenje)
 
 - **HealthKit:** nema podataka u simulatoru; Home pokazuje „—“ za san kad je demo datum isključen. Na telefonu traži dozvolu i čita san, puls u mirovanju i korake.

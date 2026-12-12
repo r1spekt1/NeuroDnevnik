@@ -34,6 +34,7 @@ final class AppleSpeechService: SpeechService {
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private var finished = false
+    private var accumulator = TranscriptAccumulator()
 
     func requestAuthorization() async -> Bool {
         guard await Self.requestSpeechAuthorization() else { return false }
@@ -44,6 +45,7 @@ final class AppleSpeechService: SpeechService {
         guard let recognizer, recognizer.isAvailable else { throw SpeechError.unavailable }
         transcript = ""
         finished = false
+        accumulator.reset()
 
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.record, mode: .measurement, options: .duckOthers)
@@ -54,6 +56,7 @@ final class AppleSpeechService: SpeechService {
         request.addsPunctuation = true
         isOnDevice = recognizer.supportsOnDeviceRecognition
         request.requiresOnDeviceRecognition = isOnDevice
+        request.contextualStrings = Self.contextualStrings
 
         let engine = AVAudioEngine()
         let input = engine.inputNode
@@ -68,8 +71,8 @@ final class AppleSpeechService: SpeechService {
 
         self.engine = engine
         self.request = request
-        task = Self.makeTask(recognizer: recognizer, request: request) { [weak self] text, isFinal, failed in
-            Task { @MainActor in self?.handle(text: text, isFinal: isFinal, failed: failed) }
+        task = Self.makeTask(recognizer: recognizer, request: request) { [weak self] text, isFinal, closedAt, failed in
+            Task { @MainActor in self?.handle(text: text, isFinal: isFinal, closedAt: closedAt, failed: failed) }
         }
         isRecording = true
     }
@@ -104,10 +107,21 @@ final class AppleSpeechService: SpeechService {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
-    private func handle(text: String?, isFinal: Bool, failed: Bool) {
-        if let text, !text.isEmpty { transcript = text }
+    private func handle(text: String?, isFinal: Bool, closedAt: Double?, failed: Bool) {
+        if let text, !text.isEmpty {
+            transcript = accumulator.add(text, isFinal: isFinal, closedAt: closedAt)
+        }
         if isFinal || failed { finished = true }
     }
+
+    /// Words the Croatian model rarely knows: medication names and diary terms.
+    static let contextualStrings: [String] = {
+        let meds = MedicationDictionary.shared.entries.flatMap { [$0.inn] + $0.aliases }
+        let terms = ["aura", "cik-cak", "migrena", "glavobolja", "mučnina", "povraćanje", "šestica", "sedmica",
+                     "osmica", "devetka", "desetka", "trojka", "četvorka", "petica", "jačina", "intenzitet"]
+        var seen = Set<String>()
+        return (meds + terms).filter { !$0.contains("+") && seen.insert($0.lowercased()).inserted }
+    }()
 
     // Built outside the main actor: these closures run on audio / recognition queues.
 
@@ -126,9 +140,12 @@ final class AppleSpeechService: SpeechService {
 
     nonisolated private static func makeTask(recognizer: SFSpeechRecognizer,
                                              request: SFSpeechAudioBufferRecognitionRequest,
-                                             onResult: @escaping @Sendable (String?, Bool, Bool) -> Void) -> SFSpeechRecognitionTask {
+                                             onResult: @escaping @Sendable (String?, Bool, Double?, Bool) -> Void) -> SFSpeechRecognitionTask {
         recognizer.recognitionTask(with: request) { result, error in
-            onResult(result?.bestTranscription.formattedString, result?.isFinal ?? false, error != nil)
+            // A result whose segments have durations closes the current utterance (after a pause).
+            let segments = result?.bestTranscription.segments ?? []
+            let closedAt = segments.contains { $0.duration > 0 } ? segments.first?.timestamp : nil
+            onResult(result?.bestTranscription.formattedString, result?.isFinal ?? false, closedAt, error != nil)
         }
     }
 

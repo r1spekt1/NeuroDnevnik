@@ -99,6 +99,28 @@ final class ExtractorTests: XCTestCase {
         XCTAssertEqual(d.reportedSleepHours, 5)
     }
 
+    /// What the hr-HR recognizer actually writes: clock times and hours in digits.
+    func testRecognizerDigits() {
+        let d = RuleBasedExtractor().extractSync(
+            "Aura u lijevom oku od 7:30. Uzela sam sumatriptan. Noćas sam spavala 5 h.",
+            now: Self.date("2026-11-15T07:35"))
+        XCTAssertEqual(d.type, .migraineWithAura)
+        XCTAssertEqual(d.start, Self.date("2026-11-15T07:30"))
+        XCTAssertEqual(d.medications.map(\.name), ["sumatriptan"])
+        XCTAssertEqual(d.triggers, ["malo sna"])
+        XCTAssertEqual(d.reportedSleepHours, 5)
+    }
+
+    /// Without punctuation the sleep hours come from the number next to "spavala", not the clock time.
+    func testRecognizerDigitsWithoutPunctuation() {
+        let d = RuleBasedExtractor().extractSync(
+            "Aura u lijevom oku od 7:30 uzela sam sumatriptan noćas sam spavala 5 h",
+            now: Self.date("2026-11-15T07:35"))
+        XCTAssertEqual(d.start, Self.date("2026-11-15T07:30"))
+        XCTAssertEqual(d.reportedSleepHours, 5)
+        XCTAssertEqual(d.triggers, ["malo sna"])
+    }
+
     func testMedicationInflection() {
         let dict = MedicationDictionary.shared
         XCTAssertEqual(dict.match(token: "sumatriptanom")?.inn, "sumatriptan")
