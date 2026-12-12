@@ -37,6 +37,13 @@ nonisolated struct MedicationDictionary: Sendable {
         return nil
     }
 
+    /// A cut-off name ("suma") → the only entry with an alias starting with it (at least 4 letters).
+    func completion(of prefix: String) -> Entry? {
+        guard prefix.count >= 4 else { return nil }
+        let hits = entries.filter { e in e.aliases.contains { TextNormalizer.normalize($0).hasPrefix(prefix) } }
+        return hits.count == 1 ? hits[0] : nil
+    }
+
     /// Maps a free medication name (e.g. from the language model) to the dictionary INN.
     func canonicalName(_ name: String) -> String {
         let tokens = TextNormalizer.tokens(TextNormalizer.normalize(name))

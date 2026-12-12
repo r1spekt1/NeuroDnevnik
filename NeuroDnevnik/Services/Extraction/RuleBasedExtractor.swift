@@ -219,11 +219,20 @@ nonisolated struct RuleBasedExtractor: Extractor {
         for clause in clauses {
             let effect = effect(in: clause)
             for (i, t) in clause.enumerated() {
-                guard let e = dictionary.match(token: t), !out.contains(where: { $0.name == e.inn }) else { continue }
+                // Speech can cut a name ("uzela sam suma"): complete it only right after a take verb.
+                let entry = dictionary.match(token: t) ?? (followsTakeVerb(clause, i) ? dictionary.completion(of: t) : nil)
+                guard let e = entry, !out.contains(where: { $0.name == e.inn }) else { continue }
                 out.append(MedicationDraft(name: e.inn, dose: dose(clause, after: i), effect: effect))
             }
         }
         return out
+    }
+
+    /// "uzela sam X", "popio X": a take verb one or two words before.
+    private func followsTakeVerb(_ tokens: [String], _ i: Int) -> Bool {
+        let verbs: Set<String> = ["uzela", "uzeo", "uzimam", "uzimala", "uzimao", "popila", "popio", "pila", "pio",
+                                  "primila", "primio", "stavila", "stavio"]
+        return tokens[max(0, i - 2)..<i].contains { verbs.contains($0) }
     }
 
     /// Dose right after the medication: "400 mg", "od četiristo" → "400 mg".
