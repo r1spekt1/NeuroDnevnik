@@ -19,9 +19,14 @@ nonisolated enum CloudExtraction {
 
     /// The key from Config/Secrets.xcconfig, via Info.plist; nil when the build has none.
     static var bundledKey: String? {
-        guard let key = Bundle.main.object(forInfoDictionaryKey: "AnthropicAPIKey") as? String else { return nil }
-        let trimmed = key.trimmingCharacters(in: .whitespaces)
-        return trimmed.isEmpty || trimmed.hasPrefix("$(") ? nil : trimmed
+        builtInKey(Bundle.main.object(forInfoDictionaryKey: "AnthropicAPIKey") as? String)
+    }
+
+    /// An empty value or an unexpanded "$(ANTHROPIC_API_KEY)" means the build has no key.
+    static func builtInKey(_ value: String?) -> String? {
+        guard let trimmed = value?.trimmingCharacters(in: .whitespaces),
+              !trimmed.isEmpty, !trimmed.hasPrefix("$(") else { return nil }
+        return trimmed
     }
 
     /// The key the user saved wins over the built-in one.

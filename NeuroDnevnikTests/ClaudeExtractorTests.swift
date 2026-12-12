@@ -110,4 +110,11 @@ final class ClaudeExtractorTests: XCTestCase {
         XCTAssertEqual(d.medications.map(\.name), ["sumatriptan", "ibuprofen"])
         XCTAssertEqual(d.triggers, ["stres", "malo sna"])
     }
+
+    func testBuiltInKeyIgnoresEmptyAndUnexpandedValues() {
+        XCTAssertNil(CloudExtraction.builtInKey(nil))
+        XCTAssertNil(CloudExtraction.builtInKey(""))
+        XCTAssertNil(CloudExtraction.builtInKey("$(ANTHROPIC_API_KEY)"))
+        XCTAssertEqual(CloudExtraction.builtInKey(" sk-ant-x "), "sk-ant-x")
+    }
 }
