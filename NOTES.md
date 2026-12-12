@@ -1,6 +1,6 @@
 # NOTES — stanje, mjerenja, ograničenja
 
-Okruženje u kojem je aplikacija napravljena i testirana: Xcode 27.2, iOS 27.2 simulator (iPhone 17), deployment target iOS 26.0, Swift 6, Mac sa Apple siliconom i uključenim Apple Intelligence.
+Okruženje u kojem je aplikacija napravljena i testirana: macOS 27.2, Xcode 27.2, iOS 27.2 simulator (iPhone 17), deployment target iOS 26.0, Swift 6, Mac sa Apple siliconom i uključenim Apple Intelligence.
 
 ## Tačnost izdvajanja (`data/test_utterances.json`, 15 rečenica)
 
@@ -23,9 +23,9 @@ Važno: pravila su pisana uz ovih 15 rečenica, pa je ovo tačnost na istom skup
 
 **Apple Foundation Models (`FoundationModelsExtractor`)**, u simulatoru (model dostupan):
 
-- 9/15 rečenica model odbija sa „May contain sensitive content“, i uz `permissiveContentTransformations` i `useCase: .contentTagging`.
+- 9–10/15 rečenica model odbija sa „May contain sensitive content“ (zavisi od pokretanja), i uz `permissiveContentTransformations` i `useCase: .contentTagging`.
 - Sam model: 1/15 rečenica potpuno tačno. Pogađa trajanje kad nije rečeno (npr. 140 min), ostavlja tip prazan i izmišlja lijekove iz liste „poznatih lijekova“ u uputstvu (t07: sumatriptan i propranolol, a u rečenici ih nema).
-- Zato `ExtractionService` radi obrnuto od `docs/03-architecture.md`: **pravila su primarna** za vrijeme, brojeve, lijekove i to ko je unio; model samo dodaje tip kad ga pravila nisu našla i simptome/okidače sa dozvoljene liste. U 6 rečenica na koje model odgovori spojeni rezultat je 6/6 tačan; ostalih 9 ide na pravila. Ukupno: 15/15.
+- Zato `ExtractionService` radi obrnuto od `docs/03-architecture.md`: **pravila su primarna** za vrijeme, brojeve, lijekove i to ko je unio; model samo dodaje tip kad ga pravila nisu našla i simptome/okidače sa dozvoljene liste. U rečenicama na koje model odgovori (5–6 po pokretanju) spojeni rezultat je uvijek tačan; ostale idu na pravila. Ukupno: 15/15. Jedan prolaz kroz 15 rečenica traje 35 s do 3,5 min u simulatoru.
 - Na iPhoneu 14 i uređajima bez Apple Intelligence radi samo sistem pravila (Podešavanja › Na telefonu pokazuje status).
 
 ## Uvidi (`InsightsEngineTests` nad `demo_seed.json`)
