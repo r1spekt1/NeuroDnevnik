@@ -9,7 +9,7 @@ struct Tile: View {
     var fill: Color = ND.C.jade
     var light = false            // ice tile: graphite text
     var width: CGFloat = 150
-    var height: CGFloat = 168
+    var height: CGFloat = 136
 
     private var fg: Color { light ? ND.C.graphite : .white }
 
@@ -33,7 +33,7 @@ struct Tile: View {
             }
             Spacer(minLength: 0)
             Text(value)
-                .font(ND.F.body(21, .bold, relativeTo: .title3))
+                .font(ND.F.display(28))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(key)

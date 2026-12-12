@@ -28,20 +28,15 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: ND.S.gap) {
                 HStack {
-                    Text("Zdravo, \(app.firstName)")
-                        .font(ND.F.body(19, .semibold, relativeTo: .title3))
-                        .foregroundStyle(ND.C.text)
+                    Text(Fmt.weekdayDayMonth(now))
+                        .font(ND.F.body(15, .semibold, relativeTo: .subheadline))
+                        .foregroundStyle(ND.C.muted)
                     Spacer()
                     Avatar(initial: app.initial) { path.append(.settings) }
                 }
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(Fmt.weekdayDayMonth(now))
-                        .font(ND.F.body(13, relativeTo: .footnote))
-                        .foregroundStyle(ND.C.muted)
-                    DisplayTitle(text: "Tvoj dan")
-                }
+                DisplayTitle(text: "Tvoj dan")
                 DashedRule()
-                chips
+                navigation
                 tiles
                 recentSection
             }
@@ -69,14 +64,12 @@ struct HomeView: View {
 
     // MARK: Sections
 
-    private var chips: some View {
-        HStack(spacing: 6) {
-            Chip(title: "Danas", active: true)
-            Button { path.append(.calendar) } label: { Chip(title: "Kalendar") }
-            Button { path.append(.insights) } label: { Chip(title: "Uvidi") }
-            Button { path.append(.report) } label: { Chip(title: "Izvještaj") }
+    private var navigation: some View {
+        HStack(spacing: 10) {
+            NavTile(icon: "calendar", title: "Kalendar") { path.append(.calendar) }
+            NavTile(icon: "chart.bar.fill", title: "Uvidi") { path.append(.insights) }
+            NavTile(icon: "doc.text.fill", title: "Izvještaj") { path.append(.report) }
         }
-        .buttonStyle(.plain)
     }
 
     private var tiles: some View {
@@ -124,15 +117,12 @@ struct HomeView: View {
     }
 
     private var recentSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Posljednji zapisi").font(ND.F.body(15)).foregroundStyle(ND.C.muted)
-                Spacer()
-                Button("Sve") { path.append(.calendar) }
-                    .font(ND.F.body(13, relativeTo: .footnote))
-                    .foregroundStyle(ND.C.muted)
-            }
-            .padding(.bottom, 4)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("POSLJEDNJI ZAPISI")
+                .font(ND.F.body(11, .bold, relativeTo: .caption2))
+                .tracking(0.8)
+                .foregroundStyle(ND.C.ice)
+                .padding(.top, 4)
             if recent.isEmpty {
                 Text("Još nema zapisa. Kad napad krene, dodirni dugme ispod.")
                     .font(ND.F.body(16))
@@ -141,7 +131,7 @@ struct HomeView: View {
             } else {
                 ForEach(recent) { a in
                     Button { path.append(.attack(a.id)) } label: {
-                        ListItemRow(title: a.titleWithIntensity, meta: meta(a))
+                        AttackRow(title: a.type.title, intensity: a.intensity, meta: meta(a))
                     }
                     .buttonStyle(.plain)
                 }

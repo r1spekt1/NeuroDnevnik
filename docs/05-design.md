@@ -70,11 +70,11 @@ Use `Font.custom(name, size:relativeTo:)` so body text scales with Dynamic Type;
 ## Screens
 
 ### 1. Home — „Tvoj dan“ (`home.png`)
-- Top row: „Zdravo, {ime}“ + avatar (→ Settings).
-- „{Weekday}, {d}. {month}“ (13 muted, e.g. „Nedjelja, 15. novembar“) + display „TVOJ DAN“, dashed rule.
-- Chips: Danas (active) · Kalendar · Uvidi · Izvještaj (navigation; the mockup had Sedmica · Mjesec · Terapija).
+- Top row: „{Weekday}, {d}. {month}“ (15 SemiBold muted) + avatar (→ Settings). No greeting line.
+- Display „TVOJ DAN“, dashed rule.
+- Three big navigation buttons (NavTile: `surface`, radius 22, min 80 high, ice SF Symbol over an Anton 20 label): KALENDAR · UVIDI · IZVJEŠTAJ. The mockup had a chip row Danas · Sedmica · Mjesec · Terapija.
 - Tiles (horizontal scroll): jade SAN „5 h 10 min / san noćas“ with badge „manje“ when < 6 h (or < personal mean − 1 h); lilac PRITISAK „1006 hPa / pritisak“ badge „pada“ when 24 h change < −3 hPa („raste“ > +3); ice TERAPIJA „08:00 / propranolol“ (tap → therapy sheet with the „Danas uzeto“ toggle; show „uzeto ✓“ badge after).
-- „Posljednji zapisi“ + „Sve“ → last 3 attacks: „{Tip} · {i}/10“ / „{d}. {month} · {trajanje} h“.
+- Label POSLJEDNJI ZAPISI, then the last 3 attacks as AttackRow cards (`surface`, radius 20): intensity number in Anton on a 48 pt square in its calendar color, type in Anton 22 uppercase, „{d}. {month} · {trajanje}“ muted, chevron. Tile values are Anton 28; tiles 136 high.
 - Bottom CTA „NAPAD SADA / Dodirni i reci šta se dešava“: tap opens Quick entry, recording.
 
 ### 2. Quick entry — „Brzi unos“ (`unos.png`)
