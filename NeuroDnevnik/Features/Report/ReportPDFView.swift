@@ -1,10 +1,9 @@
 import SwiftUI
 import Charts
 
-/// The report "paper": used as the in-app preview (compact) and as the A4 PDF page.
+/// The report "paper" of the A4 PDF page (the app shows `ReportOverview` instead).
 struct ReportPaper: View {
     let data: ReportData
-    var compact = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -24,16 +23,16 @@ struct ReportPaper: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Napadi po sedmici").font(ND.F.fixed(11)).foregroundStyle(ND.C.cardMuted)
                 WeeklyChart(weeks: data.insights.weekly)
-                    .frame(height: compact ? 110 : 120)
+                    .frame(height: 120)
             }
             VStack(spacing: 0) {
-                row("Profilaksa", data.prophylaxis.map { compact ? ($0.split(separator: " ").first.map(String.init) ?? $0) : $0 } ?? "—")
+                row("Profilaksa", data.prophylaxis ?? "—")
                 row("Česti okidači", data.triggersText)
                 row("Prosječno trajanje", data.meanDurationText)
-                if !compact, let i = data.insights.intensity {
+                if let i = data.insights.intensity {
                     row("Intenzitet prije / od profilakse", "\(Fmt.decimal(i.before)) → \(Fmt.decimal(i.after))")
                 }
-                if !compact, data.insights.hasEnoughData {
+                if data.insights.hasEnoughData {
                     row("Napadi nakon noći < 6 h", "\(data.insights.sleep.afterShortNight) od \(data.insights.sleep.total)")
                     row("Napadi u danima pada pritiska > 5 hPa", "\(data.insights.pressure.onDropDays) od \(data.insights.pressure.total)")
                 }
@@ -69,6 +68,8 @@ struct ReportPaper: View {
 /// Weekly attack counts (Swift Charts), month labels under the first week of each month.
 struct WeeklyChart: View {
     let weeks: [InsightsEngine.WeekBucket]
+    /// On a dark card (the app); light on the PDF paper.
+    var dark = false
 
     /// The first week shown and the first week of every new month get a label.
     private var labelWeeks: [Date] {
@@ -87,11 +88,11 @@ struct WeeklyChart: View {
             ForEach(weeks) { w in
                 BarMark(x: .value("Sedmica", w.start, unit: .weekOfYear),
                         y: .value("Napadi", w.count))
-                    .foregroundStyle(ND.C.cobalt)
+                    .foregroundStyle(dark ? ND.C.ice : ND.C.cobalt)
                     .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4))
             }
             RuleMark(y: .value("Nula", 0))
-                .foregroundStyle(ND.C.cardLine)
+                .foregroundStyle(dark ? ND.C.line : ND.C.cardLine)
                 .lineStyle(StrokeStyle(lineWidth: 1))
         }
         .chartYAxis(.hidden)
@@ -101,8 +102,8 @@ struct WeeklyChart: View {
                     if let d = value.as(Date.self) {
                         let mid = AppCalendar.calendar.date(byAdding: .day, value: 3, to: d)!
                         Text(Fmt.monthsShort[AppCalendar.calendar.component(.month, from: mid) - 1])
-                            .font(ND.F.fixed(10))
-                            .foregroundStyle(ND.C.cardMuted)
+                            .font(dark ? ND.F.body(13, .semibold) : ND.F.fixed(10))
+                            .foregroundStyle(dark ? ND.C.text : ND.C.cardMuted)
                     }
                 }
             }
@@ -118,7 +119,7 @@ struct ReportPDFView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            ReportPaper(data: data, compact: false)
+            ReportPaper(data: data)
             VStack(alignment: .leading, spacing: 0) {
                 Text("Napadi").font(ND.F.fixed(12, .bold)).padding(.bottom, 6)
                 tableRow(["Datum", "Tip", "Int.", "Trajanje", "Lijek", "Efekat"], header: true)

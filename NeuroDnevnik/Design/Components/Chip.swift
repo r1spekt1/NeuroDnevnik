@@ -85,36 +85,64 @@ enum FieldAccessory {
     }
 }
 
-/// One fact in big letters (type, time, medication; date, intensity, duration). Tap to edit.
+/// One fact in big letters (type, time, medication; date, intensity, duration). Tap to edit when it has an action.
 /// Put three in an HStack with `.fixedSize(horizontal: false, vertical: true)` so they share one height.
 struct SummaryTile: View {
     let label: String
     let value: String
     var highlighted = false
-    var action: () -> Void
+    var action: (() -> Void)? = nil
 
     var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(label.uppercased())
-                    .font(ND.F.body(11, .bold, relativeTo: .caption2))
-                    .tracking(0.8)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .foregroundStyle(highlighted ? Color.white.opacity(0.85) : ND.C.ice)
-                Text(value)
-                    .font(ND.F.display(22))
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 84, maxHeight: .infinity, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: 18).fill(highlighted ? ND.C.cobalt : ND.C.surface))
-            .contentShape(RoundedRectangle(cornerRadius: 18))
+        if let action {
+            Button(action: action) { content }
+                .buttonStyle(PressScaleStyle())
+                .accessibilityLabel("\(label): \(value)")
+        } else {
+            content.accessibilityElement(children: .combine)
         }
-        .buttonStyle(PressScaleStyle())
-        .accessibilityLabel("\(label): \(value)")
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label.uppercased())
+                .font(ND.F.body(11, .bold, relativeTo: .caption2))
+                .tracking(0.8)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .foregroundStyle(highlighted ? Color.white.opacity(0.85) : ND.C.ice)
+            Text(value)
+                .font(ND.F.display(22))
+                .foregroundStyle(.white)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 84, maxHeight: .infinity, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: 18).fill(highlighted ? ND.C.cobalt : ND.C.surface))
+        .contentShape(RoundedRectangle(cornerRadius: 18))
+    }
+}
+
+/// A short note on a dark card with an icon, instead of a loose grey line under the content.
+struct NoteCard: View {
+    let text: String
+    var icon = "info.circle.fill"
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(ND.C.ice)
+            Text(text)
+                .font(ND.F.body(15, .semibold))
+                .foregroundStyle(ND.C.text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16).fill(ND.C.surface))
+        .accessibilityElement(children: .combine)
     }
 }
 

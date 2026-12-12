@@ -36,10 +36,7 @@ struct InsightsView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(RoundedRectangle(cornerRadius: ND.R.card).fill(ND.C.ice))
                 }
-                Text("Zapažanja iz dnevnika, nisu dijagnoza.")
-                    .font(ND.F.body(13, relativeTo: .footnote))
-                    .foregroundStyle(ND.C.muted)
-                    .lineSpacing(3)
+                NoteCard(text: "Zapažanja iz dnevnika, nisu dijagnoza.")
             }
             .padding(.horizontal, ND.S.screenH)
             .padding(.top, 8)
