@@ -106,3 +106,32 @@ final class ExtractorTests: XCTestCase {
         XCTAssertNil(dict.match(token: "rizatriptan").flatMap { $0.inn == "sumatriptan" ? $0 : nil })
     }
 }
+
+/// The same 15 sentences through Foundation Models (+ merge with rules), when the model is available here.
+final class FoundationModelsExtractorTests: XCTestCase {
+    func testFoundationModelsAccuracy() async throws {
+        try XCTSkipUnless(FoundationModelsExtractor.isAvailable, "Foundation Models not available: \(FoundationModelsExtractor.statusText)")
+        let cases = try ExtractorTests.loadCases()
+        let model = FoundationModelsExtractor()
+        let rules = RuleBasedExtractor()
+        var rawFull = 0, mergedFull = 0, failures = 0
+        var rawErrors: [String: Int] = [:]
+        for c in cases {
+            let now = ExtractorTests.date(c.now)
+            do {
+                let fm = try await model.extract(c.text, now: now)
+                let rawWrong = ExtractorTests.wrongFields(fm, c.expected)
+                if rawWrong.isEmpty { rawFull += 1 } else { print("[FM \(c.id)] wrong: \(rawWrong) → \(fm)") }
+                for f in rawWrong { rawErrors[f, default: 0] += 1 }
+                let merged = ExtractionService.merge(primary: rules.extractSync(c.text, now: now), model: fm)
+                let mergedWrong = ExtractorTests.wrongFields(merged, c.expected)
+                if mergedWrong.isEmpty { mergedFull += 1 } else { print("[FM+rules \(c.id)] wrong: \(mergedWrong)") }
+            } catch {
+                failures += 1
+                print("[FM \(c.id)] error: \(error)")
+            }
+        }
+        print("FM raw: \(rawFull)/\(cases.count) fully correct, merged with rules: \(mergedFull)/\(cases.count), errors: \(failures)")
+        for (f, n) in rawErrors.sorted(by: { $0.key < $1.key }) { print("FM raw \(f): \(cases.count - n)/\(cases.count)") }
+    }
+}
