@@ -11,7 +11,6 @@ struct SettingsView: View {
     @State private var confirmDemo = false
     @State private var confirmDelete = false
     @State private var refreshing = false
-    @State private var contextStatus: String?
 
     private var prophylaxis: TherapyPlan? { plans.first { $0.isProphylaxis } }
 
@@ -20,10 +19,7 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: ND.S.gap) {
                 BackButton()
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("Neuro Dnevnik").font(ND.F.body(13, relativeTo: .footnote)).foregroundStyle(ND.C.muted)
-                    DisplayTitle(text: "Podešavanja", size: 52)
-                }
+                DisplayTitle(text: "Podešavanja", size: 52)
 
                 section("Profil") {
                     WhiteCard(vertical: 10) {
@@ -59,19 +55,15 @@ struct SettingsView: View {
                         Rectangle().fill(ND.C.cardLine).frame(height: 1)
                         actionRow("Učitaj demo podatke") { confirmDemo = true }
                         Rectangle().fill(ND.C.cardLine).frame(height: 1)
-                        actionRow("Obriši sve podatke", destructive: true) { confirmDelete = true }
-                    }
-                    if !app.useDemoDate {
-                        Button { Task { await refreshContext() } } label: {
-                            HStack {
-                                Chip(title: refreshing ? "Osvježavam…" : "Osvježi vrijeme i zdravlje")
-                                if let contextStatus {
-                                    Text(contextStatus).font(ND.F.body(12)).foregroundStyle(ND.C.muted)
-                                }
+                        if !app.useDemoDate {
+                            Rectangle().fill(ND.C.cardLine).frame(height: 1)
+                            actionRow(refreshing ? "Osvježavam…" : "Osvježi vrijeme i zdravlje") {
+                                Task { await refreshContext() }
                             }
+                            .disabled(refreshing)
                         }
-                        .buttonStyle(.plain)
-                        .disabled(refreshing)
+                        Rectangle().fill(ND.C.cardLine).frame(height: 1)
+                        actionRow("Obriši sve podatke", destructive: true) { confirmDelete = true }
                     }
                 }
 
@@ -182,7 +174,7 @@ struct SettingsView: View {
         refreshing = true
         let outcome = await ContextService().refresh(day: app.now, in: context)
         refreshing = false
-        contextStatus = [outcome.weather ? "pritisak ✓" : "pritisak ✗", outcome.health ? "zdravlje ✓" : "zdravlje: nema podataka"]
-            .joined(separator: " · ")
+        app.showToast([outcome.weather ? "pritisak ✓" : "pritisak ✗", outcome.health ? "zdravlje ✓" : "zdravlje: nema podataka"]
+            .joined(separator: " · "))
     }
 }

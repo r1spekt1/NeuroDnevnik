@@ -29,8 +29,8 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: ND.S.gap) {
                 HStack {
                     Text(Fmt.weekdayDayMonth(now))
-                        .font(ND.F.body(15, .semibold, relativeTo: .subheadline))
-                        .foregroundStyle(ND.C.muted)
+                        .font(ND.F.body(17, .semibold, relativeTo: .headline))
+                        .foregroundStyle(ND.C.text)
                     Spacer()
                     Avatar(initial: app.initial) { path.append(.settings) }
                 }
@@ -47,7 +47,6 @@ struct HomeView: View {
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) { bottomBar }
         .background(ND.C.bg.ignoresSafeArea())
-        .overlay(alignment: .bottom) { toast.padding(.bottom, 140) }
         .fullScreenCover(isPresented: $showEntry) {
             QuickEntryView()
         }
@@ -150,18 +149,6 @@ struct HomeView: View {
         .background(ND.C.bg)
     }
 
-    @ViewBuilder
-    private var toast: some View {
-        if let text = app.toast {
-            Text(text)
-                .font(ND.F.body(15, .semibold))
-                .foregroundStyle(.white)
-                .padding(.vertical, 10).padding(.horizontal, 18)
-                .background(Capsule().fill(ND.C.jade))
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-        }
-    }
-
     // MARK: Helpers
 
     private func meta(_ a: Attack) -> String {
@@ -187,7 +174,6 @@ struct TherapySheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: ND.S.gap) {
-            Text("Terapija").font(ND.F.body(13)).foregroundStyle(ND.C.muted)
             DisplayTitle(text: "Profilaksa", size: 44)
             if let plan {
                 WhiteCard {

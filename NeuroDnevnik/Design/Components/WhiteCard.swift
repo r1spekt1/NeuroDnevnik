@@ -22,8 +22,7 @@ struct FieldRow: View {
     let label: String
     let value: String?
     var placeholder = "Nije rečeno"
-    var pill: String? = nil
-    var pillStyle: StatusPill.Style = .cobalt
+    var accessory: FieldAccessory? = nil
     var showDivider = true
 
     var body: some View {
@@ -46,7 +45,7 @@ struct FieldRow: View {
                     }
                 }
                 Spacer()
-                if let pill { StatusPill(title: pill, style: pillStyle) }
+                if let accessory { accessory.view }
             }
             .padding(.vertical, 12)
             .contentShape(Rectangle())

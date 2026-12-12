@@ -34,13 +34,8 @@ struct CalendarView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: ND.S.gapTight) {
                 TopBar(path: $path)
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("Kalendar · \(String(cal.component(.year, from: shownMonth)))")
-                        .font(ND.F.body(13, relativeTo: .footnote))
-                        .foregroundStyle(ND.C.muted)
-                    DisplayTitle(text: Fmt.month(shownMonth))
-                }
-                ChipRow(items: Filter.allCases, title: \.rawValue, selection: $filter)
+                DisplayTitle(text: Fmt.month(shownMonth))
+                SegmentedBar(items: Filter.allCases, title: \.rawValue, selection: $filter)
                 grid
                     .gesture(DragGesture(minimumDistance: 30).onEnded { v in
                         if v.translation.width < -40 { shift(1) } else if v.translation.width > 40 { shift(-1) }
@@ -96,10 +91,10 @@ struct CalendarView: View {
                 .font(ND.F.body(15, maxIntensity.map { $0 >= 8 } == true ? .bold : .regular))
                 .foregroundStyle(fill == ND.C.ice ? ND.C.graphite : (isFuture && fill == nil ? ND.C.futureDay : ND.C.text))
                 .frame(maxWidth: .infinity, minHeight: 38)
-                .background(Capsule().fill(fill ?? .clear))
-                .overlay(Capsule().stroke(ND.C.muted, lineWidth: unknownOnly ? 1.5 : 0))
-                .overlay(Capsule().stroke(isToday ? Color.white : ND.C.ice.opacity(0.6),
-                                          lineWidth: isToday ? 2 : (isSelected ? 1 : 0)))
+                .background(RoundedRectangle(cornerRadius: 12).fill(fill ?? .clear))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(ND.C.muted, lineWidth: unknownOnly ? 1.5 : 0))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(isToday ? Color.white : ND.C.ice.opacity(0.6),
+                                                                  lineWidth: isToday ? 2 : (isSelected ? 1 : 0)))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibility(day: day, attacks: dayAttacks))
@@ -130,8 +125,8 @@ struct CalendarView: View {
         HStack(spacing: 14) {
             ForEach([("blaga", ND.C.mild), ("srednja", ND.C.cobalt), ("jaka", ND.C.ice)], id: \.0) { item in
                 HStack(spacing: 5) {
-                    Circle().fill(item.1).frame(width: 12, height: 12)
-                    Text(item.0).font(ND.F.body(12, relativeTo: .caption)).foregroundStyle(ND.C.muted)
+                    RoundedRectangle(cornerRadius: 4).fill(item.1).frame(width: 14, height: 14)
+                    Text(item.0).font(ND.F.body(13, .semibold, relativeTo: .caption)).foregroundStyle(ND.C.text)
                 }
             }
         }
@@ -144,31 +139,16 @@ struct CalendarView: View {
     private var dayCard: some View {
         let dayAttacks = filtered.filter { cal.isDate($0.date, inSameDayAs: selectedDay) }.sorted { $0.date < $1.date }
         if dayAttacks.isEmpty {
-            WhiteCard(vertical: 14) {
-                Text(dayLabel(selectedDay))
-                    .font(ND.F.body(13, .semibold, relativeTo: .footnote))
-                    .foregroundStyle(ND.C.cardMuted)
-                Text("Nema zapisa za ovaj dan.")
-                    .font(ND.F.body(17, .bold))
-                    .padding(.top, 4)
-            }
+            Text("\(dayLabel(selectedDay)): nema zapisa")
+                .font(ND.F.body(16, .semibold))
+                .foregroundStyle(ND.C.text)
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 20).fill(ND.C.surface))
         } else {
             ForEach(dayAttacks) { a in
                 Button { path.append(.attack(a.id)) } label: {
-                    WhiteCard(vertical: 14) {
-                        Text("\(dayLabel(selectedDay)) · \(Fmt.time(a.date))")
-                            .font(ND.F.body(13, .semibold, relativeTo: .footnote))
-                            .foregroundStyle(ND.C.cardMuted)
-                        Text(a.titleWithIntensity)
-                            .font(ND.F.body(17, .bold))
-                            .padding(.top, 4)
-                        if let sub = subtitle(a) {
-                            Text(sub)
-                                .font(ND.F.body(13, relativeTo: .footnote))
-                                .foregroundStyle(ND.C.cardMuted)
-                                .padding(.top, 2)
-                        }
-                    }
+                    AttackRow(title: a.type.title, intensity: a.intensity, meta: meta(a))
                 }
                 .buttonStyle(.plain)
             }
@@ -176,14 +156,14 @@ struct CalendarView: View {
     }
 
     private func dayLabel(_ day: Date) -> String {
-        cal.isDate(day, inSameDayAs: app.now) ? "DANAS" : Fmt.dayMonth(day).uppercased()
+        cal.isDate(day, inSameDayAs: app.now) ? "Danas" : Fmt.dayMonth(day)
     }
 
-    /// "Sumatriptan · trajala 5 h"
-    private func subtitle(_ a: Attack) -> String? {
-        var parts: [String] = []
+    /// "Danas · 07:30 · Sumatriptan · 5 h"
+    private func meta(_ a: Attack) -> String {
+        var parts = [dayLabel(selectedDay), Fmt.time(a.date)]
         if let m = a.mainMedication { parts.append(Fmt.sentence(m.name)) }
-        if let d = a.durationMinutes { parts.append("trajala \(Fmt.duration(d))") }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        if let d = a.durationMinutes { parts.append(Fmt.duration(d)) }
+        return parts.joined(separator: " · ")
     }
 }

@@ -45,21 +45,14 @@ struct AttackDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: ND.S.gapTight) {
                 TopBar()
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("Zapis · \(Fmt.dayMonth(a.date)) \(String(AppCalendar.calendar.component(.year, from: a.date))).")
-                        .font(ND.F.body(13, relativeTo: .footnote))
-                        .foregroundStyle(ND.C.muted)
-                    DisplayTitle(text: a.type.title, size: 52)
-                }
-                ScrollView(.horizontal) {
-                    HStack(spacing: 6) {
-                        Button { editing = .start } label: { Chip(title: Fmt.time(a.date), active: true) }
-                        Button { editing = .intensity } label: { Chip(title: a.intensity.map { "\($0)/10" } ?? "Intenzitet?") }
-                        Button { editing = .duration } label: { Chip(title: a.durationMinutes.map(Fmt.duration) ?? "Trajanje?") }
-                    }
+                Button { editing = .type } label: { DisplayTitle(text: a.type.title, size: 52) }
                     .buttonStyle(.plain)
+                HStack(spacing: 8) {
+                    SummaryTile(label: Fmt.dayMonth(a.date), value: Fmt.time(a.date), highlighted: true) { editing = .start }
+                    SummaryTile(label: "Jačina", value: a.intensity.map { "\($0)/10" } ?? "—") { editing = .intensity }
+                    SummaryTile(label: "Trajanje", value: a.durationMinutes.map(Fmt.duration) ?? "—") { editing = .duration }
                 }
-                .scrollIndicators(.hidden)
+                .fixedSize(horizontal: false, vertical: true)
 
                 WhiteCard {
                     Button { editing = .symptoms } label: { FieldRow(label: "Simptomi", value: ConfirmView.list(a.symptoms), showDivider: false) }
