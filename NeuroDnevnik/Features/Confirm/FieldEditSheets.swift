@@ -17,7 +17,7 @@ enum EditField: String, Identifiable {
     }
 }
 
-enum Vocabulary {
+nonisolated enum Vocabulary {
     static let symptoms = ["vidna aura", "jednostrana bol", "pulsirajuća bol", "mučnina", "povraćanje",
                            "osjetljivost na svjetlo", "osjetljivost na zvuk", "ukočenost", "trzanje", "bez reakcije"]
     static let triggers = ["malo sna", "stres", "alkohol", "promjena vremena", "preskočen obrok",
