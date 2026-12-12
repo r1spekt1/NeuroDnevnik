@@ -28,6 +28,10 @@ PDF za ljekara (jedna A4 stranica): [`docs/screenshots/izvjestaj-pdf.png`](docs/
 
 Sve se obrađuje na telefonu: nema servera, naloga ni analitike. Jedini mrežni poziv je vremenska prognoza (Open-Meteo). Zdravstveni podaci napuštaju telefon samo kao PDF koji korisnik sam podijeli. SwiftData baza ima iOS Data Protection `.complete`.
 
+## Preuzimanje
+
+**[Neuro Dnevnik 1.0 — Release](https://github.com/r1spekt1/NeuroDnevnik/releases/tag/v1.0)**: `NeuroDnevnik-simulator.zip` je gotov build za iOS Simulator (uputstvo za instalaciju je u opisu Releasea). Za iPhone se aplikacija pokreće iz izvornog koda (ispod).
+
 ## Pokretanje
 
 Potrebno: macOS sa **Xcode 26** ili novijim, iOS 26 simulator ili iPhone sa iOS 26. Bez dodatnih biblioteka.
