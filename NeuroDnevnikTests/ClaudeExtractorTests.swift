@@ -59,7 +59,7 @@ final class ClaudeExtractorTests: XCTestCase {
         XCTAssertEqual(request.value(forHTTPHeaderField: "x-api-key"), "test-key")
         XCTAssertEqual(request.value(forHTTPHeaderField: "anthropic-version"), "2026-10-21")
         let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(StubProtocol.lastBody)) as? [String: Any])
-        XCTAssertEqual(body["model"] as? String, "claude-opus-5-5")
+        XCTAssertEqual(body["model"] as? String, "claude-haiku-5-5")
         let format = (body["output_config"] as? [String: Any])?["format"] as? [String: Any]
         XCTAssertEqual(format?["type"] as? String, "json_schema")
         // Structured outputs need every property required and no additional properties.

@@ -1,18 +1,33 @@
 import Foundation
 import Security
 
-/// The opt-in cloud fallback: a Settings switch plus an Anthropic API key in the Keychain.
+/// The cloud fallback: a Settings switch plus an Anthropic API key, from the Keychain or built into the app.
+/// A build with a key in Config/Secrets.xcconfig turns the switch on by default.
 nonisolated enum CloudExtraction {
     static let enabledKey = "cloudExtraction"
     private static let keychainAccount = "anthropic-api-key"
 
     /// Claude, when the user turned it on and saved a key; otherwise nil.
     static var extractor: ClaudeExtractor? {
-        guard UserDefaults.standard.bool(forKey: enabledKey), let key = apiKey else { return nil }
+        guard isEnabled, let key = apiKey else { return nil }
         return ClaudeExtractor(apiKey: key)
     }
 
-    static var apiKey: String? {
+    static var isEnabled: Bool {
+        UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? (bundledKey != nil)
+    }
+
+    /// The key from Config/Secrets.xcconfig, via Info.plist; nil when the build has none.
+    static var bundledKey: String? {
+        guard let key = Bundle.main.object(forInfoDictionaryKey: "AnthropicAPIKey") as? String else { return nil }
+        let trimmed = key.trimmingCharacters(in: .whitespaces)
+        return trimmed.isEmpty || trimmed.hasPrefix("$(") ? nil : trimmed
+    }
+
+    /// The key the user saved wins over the built-in one.
+    static var apiKey: String? { keychainKey ?? bundledKey }
+
+    private static var keychainKey: String? {
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
                                     kSecAttrAccount as String: keychainAccount,
                                     kSecReturnData as String: true]

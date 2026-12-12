@@ -7,7 +7,7 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var context
     @Query private var plans: [TherapyPlan]
     @AppStorage("therapyReminder") private var therapyReminder = false
-    @AppStorage(CloudExtraction.enabledKey) private var cloudExtraction = false
+    @AppStorage(CloudExtraction.enabledKey) private var cloudExtraction = CloudExtraction.bundledKey != nil
     @State private var apiKeyInput = ""
     @State private var hasAPIKey = CloudExtraction.apiKey != nil
     @State private var checkingCloud = false
@@ -95,18 +95,17 @@ struct SettingsView: View {
                                 .submitLabel(.done)
                                 .onSubmit(saveAPIKey)
                                 .padding(.vertical, 14)
-                        }
-                    }
-                    if cloudExtraction {
-                        HStack {
-                            Text("Tekst zapisa ide Anthropicu. Ključ ostaje u Keychainu.")
-                                .font(ND.F.body(12)).foregroundStyle(ND.C.muted)
-                            Spacer()
                             if hasAPIKey {
-                                Button { Task { await checkCloud() } } label: { Chip(title: checkingCloud ? "Provjeravam…" : "Provjeri") }
-                                    .buttonStyle(.plain)
-                                    .disabled(checkingCloud)
+                                Rectangle().fill(ND.C.cardLine).frame(height: 1)
+                                actionRow(checkingCloud ? "Provjeravam…" : "Provjeri Claude") {
+                                    Task { await checkCloud() }
+                                }
+                                .disabled(checkingCloud)
                             }
+                            Rectangle().fill(ND.C.cardLine).frame(height: 1)
+                            Text("Šalje se samo tekst zapisa, Anthropicu.")
+                                .font(ND.F.body(14))
+                                .padding(.vertical, 12)
                         }
                     }
                 }

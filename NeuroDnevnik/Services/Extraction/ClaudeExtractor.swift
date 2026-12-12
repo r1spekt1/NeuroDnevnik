@@ -4,7 +4,7 @@ import Foundation
 /// Opt-in: used only when the user turns it on in Settings and has saved an API key.
 /// Sends only the transcript text and the current time; no audio, no other data.
 nonisolated struct ClaudeExtractor: Extractor {
-    static let model = "claude-opus-5-5"
+    static let model = "claude-haiku-5-5"
     static let endpoint = URL(string: "https://api.anthropic.com/v1/messages")!
 
     let apiKey: String
@@ -19,8 +19,6 @@ nonisolated struct ClaudeExtractor: Extractor {
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         request.setValue(apiKey, forHTTPHeaderField: "x-api-key")
         request.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
-        // Server-side fallback: a safety decline on health text is retried on another model in the same call.
-        request.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta")
         request.httpBody = try JSONSerialization.data(withJSONObject: Self.body(text: text, now: now, dictionary: dictionary))
 
         let (data, response) = try await session.data(for: request)
@@ -34,7 +32,6 @@ nonisolated struct ClaudeExtractor: Extractor {
         [
             "model": model,
             "max_tokens": 8000,
-            "fallbacks": "default",
             "output_config": ["effort": "low", "format": ["type": "json_schema", "schema": schema]],
             "system": instructions(now: now, dictionary: dictionary),
             "messages": [["role": "user", "content": text]],
