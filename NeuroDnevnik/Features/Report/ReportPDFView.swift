@@ -7,8 +7,6 @@ struct ReportPaper: View {
     var compact = true
 
     private var r: InsightsEngine.Result { data.insights }
-    /// Bar panels show at most this many rows, so the A4 page keeps its height.
-    private let maxBars = 4
 
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 18 : 14) {
@@ -83,7 +81,7 @@ struct ReportPaper: View {
 
     private var medications: some View {
         section("Lijek pomogao") {
-            ForEach(r.medications.prefix(maxBars), id: \.name) { m in
+            ForEach(r.medications.prefix(ReportData.maxBars), id: \.name) { m in
                 bar(m.name, Double(m.helped) / Double(m.taken), "\(m.helped)/\(m.taken)")
             }
         }
@@ -92,7 +90,7 @@ struct ReportPaper: View {
     private var durations: some View {
         let longest = r.durationByType.map(\.meanHours).max() ?? 1
         return section("Trajanje po tipu") {
-            ForEach(r.durationByType.prefix(maxBars), id: \.type) { d in
+            ForEach(r.durationByType.prefix(ReportData.maxBars), id: \.type) { d in
                 bar(d.type.title, d.meanHours / longest, Fmt.hours(d.meanHours) + " h")
             }
         }

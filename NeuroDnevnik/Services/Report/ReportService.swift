@@ -31,7 +31,9 @@ struct ReportData {
     var meanIntensityText: String { insights.meanIntensity.map(Fmt.decimal) ?? "—" }
     var meanDurationText: String { insights.meanDurationHours.map { Fmt.hours($0) + " h" } ?? "—" }
     /// Factors present with the attacks, most frequent first: the "Uz napad" chart and the QR summary.
-    var topFactors: ArraySlice<InsightsEngine.FactorCount> { insights.factorCounts.prefix(4) }
+    var topFactors: ArraySlice<InsightsEngine.FactorCount> { insights.factorCounts.prefix(Self.maxBars) }
+    /// Bar panels show at most this many rows, so the A4 page keeps its height.
+    static let maxBars = 4
 
     /// Short plain-text summary for the QR code (not the PDF itself).
     var summary: String {
