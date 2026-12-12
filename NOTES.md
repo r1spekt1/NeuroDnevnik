@@ -67,4 +67,4 @@ Svi brojevi se računaju iz podataka i slažu se sa `expected_stats`:
 
 1. Onboarding ekrani (dozvole se traže pri prvoj upotrebi).
 2. Epilepsija kao poseban režim (tip „Epileptični napad“ i banner za napad duži od 5 minuta postoje).
-3. Link za preuzimanje: repozitorijum je privatan; za predaju treba ga učiniti javnim ili dodati Release sa simulator buildom (vidi `NEXT_STEPS.md` van repozitorijuma).
+3. Link za preuzimanje: repozitorijum je javan (https://github.com/r1spekt1/NeuroDnevnik). Ostaje Release sa simulator buildom (`.app` u zipu) i demo video (vidi `NEXT_STEPS.md` van repozitorijuma).
