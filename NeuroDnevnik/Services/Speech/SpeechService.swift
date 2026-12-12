@@ -56,6 +56,7 @@ final class AppleSpeechService: SpeechService {
         request.addsPunctuation = true
         isOnDevice = recognizer.supportsOnDeviceRecognition
         request.requiresOnDeviceRecognition = isOnDevice
+        request.contextualStrings = Self.contextualStrings
 
         let engine = AVAudioEngine()
         let input = engine.inputNode
@@ -112,6 +113,15 @@ final class AppleSpeechService: SpeechService {
         }
         if isFinal || failed { finished = true }
     }
+
+    /// Words the Croatian model rarely knows: medication names and diary terms.
+    static let contextualStrings: [String] = {
+        let meds = MedicationDictionary.shared.entries.flatMap { [$0.inn] + $0.aliases }
+        let terms = ["aura", "cik-cak", "migrena", "glavobolja", "mučnina", "povraćanje", "šestica", "sedmica",
+                     "osmica", "devetka", "desetka", "trojka", "četvorka", "petica", "jačina", "intenzitet"]
+        var seen = Set<String>()
+        return (meds + terms).filter { !$0.contains("+") && seen.insert($0.lowercased()).inserted }
+    }()
 
     // Built outside the main actor: these closures run on audio / recognition queues.
 
