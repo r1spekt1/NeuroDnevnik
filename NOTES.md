@@ -36,7 +36,7 @@ Svi brojevi se računaju iz podataka i slažu se sa `expected_stats`:
 - PRITISAK: 6 od 14 u danima pada > 5 hPa (14 takvih dana)
 - TERAPIJA: sumatriptan 12×, pomogao 9× („9 od 12“)
 - INTENZITET: 6,8 → 5,8 od početka profilakse (1. 10. 2026)
-- Izvještaj: 14 napada, prosjek 6,1, trajanje 4,5 h, sedmice `1,0,1,1,0,1,1,1,1,0,1,2,4`, česti okidači „malo sna, pad pritiska“
+- Izvještaj: 14 napada, prosjek 6,1, trajanje 4,5 h, sedmice `1,0,1,1,0,1,1,1,1,0,1,2,4`, uz napad „malo sna 11/14, pad pritiska 6/14“
 - Dublje statistike (3 mjeseca): doba dana `0,7,6,1`, dan u sedmici `2,0,1,9,1,0,1` (četvrtak 9 od 14), trajanje po tipu 4,4 / 6 / 2 h, lijekovi sumatriptan 9 od 12 i ibuprofen 2 od 2, zajedno „malo sna + pad pritiska“ 6 od 14. Trend po mjesecima gleda 6 mjeseci: jun–nov `5,5,3,3,4,6`, intenzitet 7,0 → 5,7.
 - Demo podaci počinju 15. 5. 2026. (29 napada, 185 dana). Mjeseci prije 15. 8. su dodati tako da brojevi za zadana 3 mjeseca ostanu isti. Četvrtak kao najčešći dan je osobina starih demo podataka (napadi u razmaku od 7 dana), ne namjerno postavljen obrazac.
 - Izvještaj je u graficima (stubići i trake), sa malo teksta, i na telefonu i u PDF-u. PDF je jedna A4 strana: paneli imaju najviše 4 reda, a tabela napada posljednjih 10 (ostali se samo broje), da napomena „Zapažanja iz dnevnika, nisu dijagnoza.“ uvijek stane. Provjereno za 1, 3 i 6 mjeseci.

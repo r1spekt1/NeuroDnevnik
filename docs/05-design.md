@@ -111,7 +111,7 @@ Use `Font.custom(name, size:relativeTo:)` so body text scales with Dynamic Type;
 
 ### 6. Report — „Izvještaj“ (`izvjestaj.png`)
 - „Za kontrolu kod neurologa“ + display „IZVJEŠTAJ“, avatar. Period chips: 1 mjesec · 3 mjeseca (default) · 6 mjeseci.
-- Paper preview (white, radius 22): „Neuro Dnevnik · izvještaj“, „{Ime} {P.} · {from} – {to}“; 3 stat boxes (ice): napada, prosj. intenzitet, {acute}×; „Napadi po sedmici“ bar chart (cobalt); rows Profilaksa, Česti okidači, Prosječno trajanje.
+- Paper preview (white, radius 22): „Neuro Dnevnik · izvještaj“, „{Ime} {P.} · {from} – {to}“; 3 stat boxes (ice): napada, prosj. intenzitet, {acute}×; „Napadi po sedmici“ bar chart (cobalt), then the charts listed in docs/04-insights.md › Report. The paper uses the system font (SF Pro), not Archivo/Anton.
 - CTA „PODIJELI PDF / ili prikaži QR kod ljekaru“ with share icon → ShareLink of the generated PDF. Long-press or a secondary chip „QR kod“ → sheet with a QR (text summary).
 - PDF page (A4, light): same content plus the table of attacks (date, type, intensity, duration, medication, effect) and the disclaimer.
 
