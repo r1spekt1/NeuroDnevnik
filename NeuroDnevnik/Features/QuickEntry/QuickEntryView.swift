@@ -13,7 +13,6 @@ struct QuickEntryView: View {
                 .navigationDestination(isPresented: $vm.showConfirm) {
                     if let result = vm.result {
                         ConfirmView(draft: result.draft, source: result.source, transcript: vm.transcript,
-                                    onRetry: { vm.reset(); Task { await vm.startRecording() } },
                                     onSaved: { app.showToast("Zapis sačuvan"); dismiss() })
                             .toolbar(.hidden, for: .navigationBar)
                     }
@@ -22,6 +21,13 @@ struct QuickEntryView: View {
         }
         .task { await vm.startRecording() }
         .onChange(of: vm.mode) { _, mode in editorFocused = mode == .typing }
+        .onChange(of: vm.showConfirm) { _, shown in
+            // Back from Confirm (chevron, edge swipe or "Ponovo"): record again.
+            if !shown && vm.mode == .processing {
+                vm.reset()
+                Task { await vm.startRecording() }
+            }
+        }
         .onDisappear { vm.cancel() }
     }
 
@@ -38,7 +44,7 @@ struct QuickEntryView: View {
                 Text(subtitle)
                     .font(ND.F.body(13, relativeTo: .footnote))
                     .foregroundStyle(ND.C.muted)
-                if vm.mode != .typing {
+                if vm.showsTimer {
                     Text(timerText)
                         .font(ND.F.display(120))
                         .foregroundStyle(ND.C.text)
@@ -48,7 +54,7 @@ struct QuickEntryView: View {
                         .accessibilityLabel("Vrijeme snimanja \(Int(vm.elapsed)) sekundi")
                 }
             }
-            if vm.mode != .typing { Waveform(bars: vm.bars, count: QuickEntryViewModel.barCount) }
+            if vm.showsTimer { Waveform(bars: vm.bars, count: QuickEntryViewModel.barCount) }
             transcriptCard
             if let notice = vm.notice {
                 Text(notice).font(ND.F.body(13)).foregroundStyle(ND.C.muted)
@@ -79,14 +85,14 @@ struct QuickEntryView: View {
     @ViewBuilder
     private var transcriptCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(vm.mode == .typing ? "TVOJ UNOS" : "TRANSKRIPT UŽIVO")
+            Text(vm.showsTimer ? "TRANSKRIPT UŽIVO" : "TVOJ UNOS")
                 .font(ND.F.body(11, .bold, relativeTo: .caption2))
                 .tracking(0.8)
                 .foregroundStyle(ND.C.ice)
             if vm.mode == .typing {
                 ZStack(alignment: .topLeading) {
                     if vm.typedText.isEmpty {
-                        Text("Npr. „Migrena od jutros, šestica, uzela sam sumatriptan.“")
+                        Text("Npr. „Migrena od jutros, jačina šest, popila sam ibuprofen.“")
                             .font(ND.F.body(20)).foregroundStyle(ND.C.muted)
                             .padding(.top, 8).padding(.leading, 5)
                             .allowsHitTesting(false)
@@ -128,7 +134,7 @@ struct QuickEntryView: View {
                         .accessibilityLabel("Ukucaj umjesto govora")
                     }
                 }
-                Text("Pusti dugme kad završiš")
+                Text("Dodirni kad završiš")
                     .font(ND.F.body(13, relativeTo: .footnote))
                     .foregroundStyle(ND.C.muted)
             }

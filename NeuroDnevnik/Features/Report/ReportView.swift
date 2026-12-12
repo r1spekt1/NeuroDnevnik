@@ -106,7 +106,7 @@ struct QRSheet: View {
                     Spacer()
                     Button { dismiss() } label: { Chip(title: "Gotovo", active: true) }.buttonStyle(.plain)
                 }
-                Text("Ljekar skenira kod kamerom i dobija kratak pregled kao tekst.")
+                Text("Ljekar skenira kod kamerom.")
                     .font(ND.F.body(15)).foregroundStyle(ND.C.muted)
                 if let img = ReportService.qrImage(summary) {
                     Image(uiImage: img)

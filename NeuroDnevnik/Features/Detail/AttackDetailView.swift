@@ -62,11 +62,12 @@ struct AttackDetailView: View {
                 .scrollIndicators(.hidden)
 
                 WhiteCard {
-                    Button { editing = .type } label: { FieldRow(label: "Tip", value: a.type.title, showDivider: false) }
-                    Button { editing = .symptoms } label: { FieldRow(label: "Simptomi", value: ConfirmView.list(a.symptoms)) }
+                    Button { editing = .symptoms } label: { FieldRow(label: "Simptomi", value: ConfirmView.list(a.symptoms), showDivider: false) }
                     Button { editing = .triggers } label: { FieldRow(label: "Mogući okidači", value: ConfirmView.list(a.triggers)) }
                     Button { editing = .medications } label: { FieldRow(label: "Lijekovi", value: medsText(a)) }
-                    FieldRow(label: "Unio", value: a.enteredBy == .caregiver ? "njegovatelj" : "pacijent")
+                    if a.enteredBy == .caregiver {
+                        FieldRow(label: "Unio", value: "njegovatelj")
+                    }
                 }
                 .buttonStyle(.plain)
 
@@ -75,10 +76,7 @@ struct AttackDetailView: View {
                 }
 
                 if !a.rawText.isEmpty {
-                    Text("„\(a.rawText)“")
-                        .font(ND.F.body(15))
-                        .foregroundStyle(ND.C.muted)
-                        .lineSpacing(3)
+                    TranscriptCard(text: a.rawText)
                 }
 
                 HStack(spacing: 10) {

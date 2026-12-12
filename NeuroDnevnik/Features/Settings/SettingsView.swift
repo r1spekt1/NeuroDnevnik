@@ -52,11 +52,7 @@ struct SettingsView: View {
                 section("Podaci") {
                     WhiteCard(vertical: 10) {
                         Toggle(isOn: $app.useDemoDate) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Demo datum (15. 11. 2026)").font(ND.F.body(16, .semibold))
-                                Text("Isključi za pravi datum, vrijeme i zdravlje.")
-                                    .font(ND.F.body(12)).foregroundStyle(ND.C.cardMuted)
-                            }
+                            Text("Demo datum (15. 11. 2026)").font(ND.F.body(16, .semibold))
                         }
                         .tint(ND.C.cobalt)
                         .padding(.vertical, 12)
@@ -83,19 +79,17 @@ struct SettingsView: View {
                     WhiteCard(vertical: 10) {
                         FieldRow(label: "Izdvajanje zapisa", value: FoundationModelsExtractor.statusText, showDivider: false)
                         FieldRow(label: "Govor u tekst", value: speechStatus)
-                        FieldRow(label: "Internet", value: "Samo vremenska prognoza (Open-Meteo), lokacija zaokružena na 2 decimale.")
+                        FieldRow(label: "Internet", value: "Samo vremenska prognoza")
                     }
                 }
 
                 section("O aplikaciji") {
                     WhiteCard(vertical: 14) {
-                        Text("Neuro Dnevnik — dnevnik napada koji razumije govor.")
+                        Text("Svi podaci ostaju na telefonu.")
                             .font(ND.F.body(16, .semibold))
-                        Text("Govor se pretvara u zapis na telefonu. Nema naloga, servera ni analitike. Zdravstveni podaci napuštaju telefon samo kao PDF koji ti podijeliš.")
+                        Text("Zapažanja iz dnevnika, nisu dijagnoza. Napad duži od 5 minuta: pozovi 124.")
                             .font(ND.F.body(14)).foregroundStyle(ND.C.cardMuted).padding(.top, 6)
-                        Text("Zapažanja iz dnevnika, nisu dijagnoza. Za savjet o terapiji obrati se ljekaru. Napad duži od 5 minuta je hitno stanje: pozovi 124.")
-                            .font(ND.F.body(14, .semibold)).padding(.top, 10)
-                        Text("Verzija \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0") · fontovi Anton i Archivo (SIL OFL)")
+                        Text("Verzija \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
                             .font(ND.F.body(12)).foregroundStyle(ND.C.cardMuted).padding(.top, 10)
                     }
                 }
@@ -159,8 +153,8 @@ struct SettingsView: View {
     }
 
     private var speechStatus: String {
-        guard let r = SFSpeechRecognizer(locale: Locale(identifier: "hr-HR")) else { return "Nije dostupno, koristi kucanje" }
-        return r.supportsOnDeviceRecognition ? "Hrvatski (hr-HR), na telefonu, bez interneta" : "Hrvatski (hr-HR), preko interneta"
+        guard let r = SFSpeechRecognizer(locale: Locale(identifier: "hr-HR")) else { return "Nije dostupno" }
+        return r.supportsOnDeviceRecognition ? "Na telefonu" : "Preko interneta"
     }
 
     // MARK: Actions

@@ -52,7 +52,7 @@ struct HomeView: View {
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) { bottomBar }
         .background(ND.C.bg.ignoresSafeArea())
-        .overlay(alignment: .bottom) { toast.padding(.bottom, 190) }
+        .overlay(alignment: .bottom) { toast.padding(.bottom, 140) }
         .fullScreenCover(isPresented: $showEntry) {
             QuickEntryView()
         }
@@ -72,9 +72,9 @@ struct HomeView: View {
     private var chips: some View {
         HStack(spacing: 6) {
             Chip(title: "Danas", active: true)
-            Button { path.append(.calendar) } label: { Chip(title: "Sedmica") }
-            Button { path.append(.calendar) } label: { Chip(title: "Mjesec") }
-            Button { showTherapy = true } label: { Chip(title: "Terapija") }
+            Button { path.append(.calendar) } label: { Chip(title: "Kalendar") }
+            Button { path.append(.insights) } label: { Chip(title: "Uvidi") }
+            Button { path.append(.report) } label: { Chip(title: "Izvještaj") }
         }
         .buttonStyle(.plain)
     }
@@ -112,7 +112,7 @@ struct HomeView: View {
     }
 
     private var therapyTile: some View {
-        Button { toggleTherapy() } label: {
+        Button { showTherapy = true } label: {
             Tile(icon: "pill",
                  value: prophylaxis?.timeText ?? "—",
                  key: prophylaxis?.name ?? "terapija",
@@ -120,7 +120,7 @@ struct HomeView: View {
                  fill: ND.C.ice, light: true)
         }
         .buttonStyle(PressScaleStyle())
-        .accessibilityHint("Dodirni da označiš da je terapija uzeta")
+        .accessibilityHint("Otvara terapiju")
     }
 
     private var recentSection: some View {
@@ -134,7 +134,7 @@ struct HomeView: View {
             }
             .padding(.bottom, 4)
             if recent.isEmpty {
-                Text("Još nema zapisa. Kad napad krene, drži dugme ispod.")
+                Text("Još nema zapisa. Kad napad krene, dodirni dugme ispod.")
                     .font(ND.F.body(16))
                     .foregroundStyle(ND.C.muted)
                     .padding(.vertical, 16)
@@ -150,19 +150,10 @@ struct HomeView: View {
     }
 
     private var bottomBar: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 6) {
-                Button { path.append(.calendar) } label: { Chip(title: "Kalendar") }
-                Button { path.append(.insights) } label: { Chip(title: "Uvidi") }
-                Button { path.append(.report) } label: { Chip(title: "Izvještaj") }
-                Spacer()
-            }
-            .buttonStyle(.plain)
-            CTAButton(title: "Napad sada", caption: "Drži i reci šta se dešava", icon: "mic") {
-                showEntry = true
-            }
-            .accessibilityLabel("Napad sada. Snimi glasom šta se dešava.")
+        CTAButton(title: "Napad sada", caption: "Dodirni i reci šta se dešava", icon: "mic") {
+            showEntry = true
         }
+        .accessibilityLabel("Napad sada. Snimi glasom šta se dešava.")
         .padding(.horizontal, ND.S.screenH)
         .padding(.top, 8)
         .padding(.bottom, 4)
@@ -194,15 +185,6 @@ struct HomeView: View {
         let all = contexts.compactMap(\.sleepHours)
         let mean = all.isEmpty ? hours : all.reduce(0, +) / Double(all.count)
         return hours < 6 || hours < mean - 1
-    }
-
-    private func toggleTherapy() {
-        if let ctx = todayContext {
-            ctx.prophylaxisTaken.toggle()
-        } else {
-            context.insert(DailyContext(day: app.today, prophylaxisTaken: true, source: "manual"))
-        }
-        try? context.save()
     }
 }
 

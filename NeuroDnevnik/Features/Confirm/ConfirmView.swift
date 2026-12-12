@@ -6,7 +6,6 @@ struct ConfirmView: View {
     @State var draft: AttackDraft
     let source: ExtractorSource
     let transcript: String
-    var onRetry: () -> Void
     var onSaved: () -> Void
 
     @Environment(AppState.self) private var app
@@ -43,7 +42,7 @@ struct ConfirmView: View {
     private var form: some View {
         VStack(alignment: .leading, spacing: ND.S.gapTight) {
             HStack {
-                BackButton { onRetry(); dismiss() }
+                BackButton()
                 Spacer()
                 Avatar(initial: app.initial)
             }
@@ -66,11 +65,7 @@ struct ConfirmView: View {
                             .background(RoundedRectangle(cornerRadius: 18).fill(ND.C.ice))
                     }
                     if !transcript.isEmpty {
-                        Text("„\(transcript)“")
-                            .font(ND.F.body(13, relativeTo: .footnote))
-                            .foregroundStyle(ND.C.muted)
-                            .lineLimit(2)
-                            .lineSpacing(3)
+                        TranscriptCard(text: transcript)
                     }
                     #if DEBUG
                     Text("Izdvojeno: \(source.label)")
@@ -123,7 +118,7 @@ struct ConfirmView: View {
     private var notRecognized: some View {
         VStack(alignment: .leading, spacing: ND.S.gap) {
             HStack {
-                BackButton { onRetry(); dismiss() }
+                BackButton()
                 Spacer()
                 Avatar(initial: app.initial)
             }
@@ -139,11 +134,11 @@ struct ConfirmView: View {
                 .font(ND.F.body(18))
                 .foregroundStyle(ND.C.text)
             if !transcript.isEmpty {
-                Text("„\(transcript)“").font(ND.F.body(13)).foregroundStyle(ND.C.muted)
+                TranscriptCard(text: transcript)
             }
             Spacer()
             HStack(spacing: 10) {
-                Button { onRetry(); dismiss() } label: {
+                Button { dismiss() } label: {
                     Text("Ponovo").font(ND.F.display(26)).foregroundStyle(ND.C.graphite)
                         .frame(maxWidth: .infinity).padding(.vertical, 22)
                         .background(RoundedRectangle(cornerRadius: ND.R.innerCTA).fill(ND.C.clinic))

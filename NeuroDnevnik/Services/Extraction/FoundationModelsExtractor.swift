@@ -41,19 +41,19 @@ nonisolated struct FoundationModelsExtractor: Extractor {
         return false
     }
 
-    /// For Settings: "AI na telefonu: dostupan" or why not.
+    /// For Settings: "AI na telefonu", or "Pravila" and why.
     static var statusText: String {
         switch SystemLanguageModel.default.availability {
         case .available:
-            return "AI na telefonu: dostupan"
+            return "AI na telefonu"
         case .unavailable(.deviceNotEligible):
-            return "AI na telefonu nije dostupan na ovom uređaju, koriste se pravila"
+            return "Pravila (uređaj bez AI)"
         case .unavailable(.appleIntelligenceNotEnabled):
-            return "Apple Intelligence je isključen, koriste se pravila"
+            return "Pravila (Apple Intelligence isključen)"
         case .unavailable(.modelNotReady):
-            return "AI model se još preuzima, koriste se pravila"
+            return "Pravila (AI model se preuzima)"
         case .unavailable:
-            return "AI na telefonu nije dostupan, koriste se pravila"
+            return "Pravila"
         }
     }
 

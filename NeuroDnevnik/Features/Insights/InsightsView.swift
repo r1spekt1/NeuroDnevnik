@@ -102,10 +102,6 @@ struct InsightsView: View {
                 bar("6 h i više", value: s.total - s.afterShortNight, of: s.total, solid: false)
             }
             .padding(.top, 12)
-            Text("Napad nakon kratke noći u \(Int((s.rateShort * 100).rounded()))% dana, inače \(Int((s.rateNormal * 100).rounded()))%.")
-                .font(ND.F.body(11, relativeTo: .caption2))
-                .opacity(0.8)
-                .padding(.top, 10)
         }
         .foregroundStyle(.white)
         .padding(18)
