@@ -104,7 +104,6 @@ enum DemoSeeder {
             appState.firstName = p.first_name
             appState.lastInitial = p.last_initial
             appState.useDemoDate = true
-            appState.dataVersion += 1
         }
         return seed
     }

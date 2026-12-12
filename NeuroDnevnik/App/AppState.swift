@@ -16,19 +16,15 @@ final class AppState {
     var useDemoDate: Bool { didSet { defaults.set(useDemoDate, forKey: Keys.demoDate) } }
     var firstName: String { didSet { defaults.set(firstName, forKey: Keys.firstName) } }
     var lastInitial: String { didSet { defaults.set(lastInitial, forKey: Keys.lastInitial) } }
-    var onboardingDone: Bool { didSet { defaults.set(onboardingDone, forKey: Keys.onboarding) } }
 
     /// Short confirmation shown at the bottom of Home ("Zapis sačuvan").
     var toast: String?
-    /// Bumped when data is replaced wholesale (demo reload, delete all) so views can refresh.
-    var dataVersion = 0
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         useDemoDate = defaults.object(forKey: Keys.demoDate) as? Bool ?? true
         firstName = defaults.string(forKey: Keys.firstName) ?? "Ana"
         lastInitial = defaults.string(forKey: Keys.lastInitial) ?? "P."
-        onboardingDone = defaults.bool(forKey: Keys.onboarding)
     }
 
     var now: Date {
@@ -51,6 +47,5 @@ final class AppState {
         static let demoDate = "demoDate"
         static let firstName = "firstName"
         static let lastInitial = "lastInitial"
-        static let onboarding = "onboardingDone"
     }
 }

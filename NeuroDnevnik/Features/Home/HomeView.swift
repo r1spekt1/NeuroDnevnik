@@ -105,7 +105,7 @@ struct HomeView: View {
 
     private var therapyTile: some View {
         Button { toggleTherapy() } label: {
-            Tile(icon: "pills.fill",
+            Tile(icon: "pill",
                  value: prophylaxis?.timeText ?? "—",
                  key: prophylaxis?.name ?? "terapija",
                  badge: todayContext?.prophylaxisTaken == true ? "uzeto ✓" : nil,

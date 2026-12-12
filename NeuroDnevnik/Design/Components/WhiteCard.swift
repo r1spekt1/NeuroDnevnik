@@ -65,9 +65,10 @@ struct ListItemRow: View {
                     Text(meta).font(ND.F.body(12, relativeTo: .caption)).foregroundStyle(ND.C.muted)
                 }
                 Spacer()
-                Image(systemName: "arrow.right")
-                    .font(.system(size: 18, weight: .regular))
+                Text("→")
+                    .font(ND.F.body(22))
                     .foregroundStyle(ND.C.text)
+                    .accessibilityHidden(true)
             }
             .padding(.vertical, 12)
             Rectangle().fill(ND.C.line).frame(height: 1)
