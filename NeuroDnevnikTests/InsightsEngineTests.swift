@@ -144,6 +144,19 @@ final class InsightsEngineTests: XCTestCase {
         XCTAssertEqual(m.map(\.onProphylaxis), [false, false, false, false, true, true])
     }
 
+    func testReportPatternRows() throws {
+        let plans = try container.mainContext.fetch(FetchDescriptor<TherapyPlan>())
+        let data = ReportService.makeData(attacks: attacks, contexts: days, plans: plans,
+                                          patient: "Ana P.", months: 3, today: AppState.demoStart)
+        let rows = Dictionary(uniqueKeysWithValues: data.patternRows.map { ($0.key, $0.value) })
+        XCTAssertEqual(rows["Po mjesecu (intenzitet)"], "sep 3 (6,7) · okt 4 (6,0) · nov 6 (5,7)")
+        XCTAssertEqual(rows["Početak napada"], "noć 0 · jutro 7 · popodne 6 · veče 1")
+        XCTAssertEqual(rows["Najčešći dan"], "četvrtak (9 od 14)")
+        XCTAssertEqual(rows["Lijek: pomogao / uzet"], "sumatriptan 9/12 · ibuprofen 2/2")
+        XCTAssertEqual(rows["Okidači zajedno"], "malo sna + pad pritiska (6 od 14)")
+        XCTAssertEqual(rows["Trajanje po tipu"], "migrena 4,4 h · migrena sa aurom 6 h · glavobolja 2 h")
+    }
+
     func testFactorsFoldWeatherIntoPressure() {
         let f = InsightsEngine.factors(reported: ["promjena vremena", "stres"], shortSleep: true, pressureDrop: false)
         XCTAssertEqual(f, ["pad pritiska", "stres", "malo sna"])

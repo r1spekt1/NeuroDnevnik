@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Loads `demo_seed.json` (Ana P., 14 attacks, 93 days of context) into SwiftData.
+/// Loads `demo_seed.json` (Ana P., 29 attacks, 185 days of context) into SwiftData.
 enum DemoSeeder {
     struct Seed: Decodable {
         struct Patient: Decodable {

@@ -24,7 +24,7 @@ struct ReportPaper: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Napadi po sedmici").font(ND.F.fixed(11)).foregroundStyle(ND.C.cardMuted)
                 WeeklyChart(weeks: data.insights.weekly)
-                    .frame(height: compact ? 110 : 120)
+                    .frame(height: compact ? 110 : 90)
             }
             VStack(spacing: 0) {
                 row("Profilaksa", data.prophylaxis.map { compact ? ($0.split(separator: " ").first.map(String.init) ?? $0) : $0 } ?? "—")
@@ -37,6 +37,7 @@ struct ReportPaper: View {
                     row("Napadi nakon noći < 6 h", "\(data.insights.sleep.afterShortNight) od \(data.insights.sleep.total)")
                     row("Napadi u danima pada pritiska > 5 hPa", "\(data.insights.pressure.onDropDays) od \(data.insights.pressure.total)")
                 }
+                ForEach(data.patternRows, id: \.key) { row($0.key, $0.value) }
             }
         }
         .foregroundStyle(ND.C.graphite)
@@ -61,7 +62,7 @@ struct ReportPaper: View {
                 Text(value).multilineTextAlignment(.trailing)
             }
             .font(ND.F.fixed(11))
-            .padding(.vertical, 5)
+            .padding(.vertical, compact ? 5 : 3)
         }
     }
 }
@@ -114,7 +115,8 @@ struct WeeklyChart: View {
 /// The A4 page: header, the paper content, a table of attacks and the disclaimer.
 struct ReportPDFView: View {
     let data: ReportData
-    private let maxRows = 22
+    /// As many rows as fit on the page under the statistics rows.
+    private let maxRows = 12
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -160,7 +162,7 @@ struct ReportPDFView: View {
             }
             .font(header ? ND.F.fixed(9, .bold) : ND.F.fixed(9))
             .foregroundStyle(header ? ND.C.cardMuted : ND.C.graphite)
-            .padding(.vertical, 3.5)
+            .padding(.vertical, 2.5)
             Rectangle().fill(ND.C.paperLine).frame(height: 1)
         }
     }

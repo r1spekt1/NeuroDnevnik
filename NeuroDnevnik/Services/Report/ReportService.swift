@@ -32,6 +32,37 @@ struct ReportData {
     var meanDurationText: String { insights.meanDurationHours.map { Fmt.hours($0) + " h" } ?? "—" }
     var triggersText: String { insights.topTriggers.isEmpty ? "—" : insights.topTriggers.joined(separator: ", ") }
 
+    /// Deeper statistics as (key, value) rows; a row is left out when there is nothing to say.
+    var patternRows: [(key: String, value: String)] {
+        let r = insights
+        var out: [(String, String)] = []
+        if r.monthly.count > 1 {
+            out.append(("Po mjesecu (intenzitet)", r.monthly.map { m in
+                let month = Fmt.monthsShort[AppCalendar.calendar.component(.month, from: m.start) - 1]
+                return "\(month) \(m.count)" + (m.meanIntensity.map { " (\(Fmt.decimal($0)))" } ?? "")
+            }.joined(separator: " · ")))
+        }
+        if InsightsEngine.Peak(r.dayParts) != nil {
+            out.append(("Početak napada", InsightsEngine.DayPart.allCases
+                .map { "\($0.title) \(r.dayParts[$0.rawValue])" }.joined(separator: " · ")))
+        }
+        if let peak = InsightsEngine.Peak(r.weekdays) {
+            out.append(("Najčešći dan", "\(Fmt.weekdays[(peak.index + 1) % 7]) (\(peak.count) od \(r.attackCount))"))
+        }
+        if !r.medications.isEmpty {
+            out.append(("Lijek: pomogao / uzet", r.medications.map { "\($0.name) \($0.helped)/\($0.taken)" }
+                .joined(separator: " · ")))
+        }
+        if let p = r.triggerPair {
+            out.append(("Okidači zajedno", "\(p.first) + \(p.second) (\(p.count) od \(r.attackCount))"))
+        }
+        if r.durationByType.count > 1 {
+            out.append(("Trajanje po tipu", r.durationByType
+                .map { "\($0.type.title.lowercased()) \(Fmt.hours($0.meanHours)) h" }.joined(separator: " · ")))
+        }
+        return out
+    }
+
     /// Short plain-text summary for the QR code (not the PDF itself).
     var summary: String {
         var lines = ["Neuro Dnevnik · \(patient) · \(periodText)",
