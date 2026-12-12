@@ -26,11 +26,13 @@ PDF za ljekara (jedna A4 stranica): [`docs/screenshots/izvjestaj-pdf.png`](docs/
 
 ## Privatnost
 
-Sve se obrađuje na telefonu: nema servera, naloga ni analitike. Jedini mrežni poziv je vremenska prognoza (Open-Meteo). Zdravstveni podaci napuštaju telefon samo kao PDF koji korisnik sam podijeli. SwiftData baza ima iOS Data Protection `.complete`.
+Nema sopstvenog servera, naloga ni analitike. Mrežni pozivi: vremenska prognoza (Open-Meteo) i, samo na telefonima bez Apple Intelligence i uz uključen prekidač (Podešavanja › Oblak), tekst zapisa ka Claude API-ju radi izdvajanja polja. San, puls i koraci ne napuštaju telefon; zapisi izlaze još samo kao PDF koji korisnik sam podijeli. SwiftData baza ima iOS Data Protection `.complete`. TestFlight build nosi API ključ sa limitom potrošnje; build iz koda i Simulator zip ga nemaju (vidi `Config/Secrets.example.xcconfig`).
 
 ## Preuzimanje
 
-**[Neuro Dnevnik 1.0 — Release](https://github.com/r1spekt1/NeuroDnevnik/releases/tag/v1.0)**: `NeuroDnevnik-simulator.zip` je gotov build za iOS Simulator (uputstvo za instalaciju je u opisu Releasea). Za iPhone se aplikacija pokreće iz izvornog koda (ispod).
+- **iPhone (TestFlight):** https://testflight.apple.com/join/sfx1SF8b — otvori na iPhoneu sa iOS 26+, instaliraj TestFlight pa Neuro Dnevnik.
+- **Demo video (55 s):** [Neuro_Dnevnik_demo.mp4](https://github.com/r1spekt1/NeuroDnevnik/releases/download/v1.0/Neuro_Dnevnik_demo.mp4)
+- **Simulator:** **[Neuro Dnevnik 1.0 — Release](https://github.com/r1spekt1/NeuroDnevnik/releases/tag/v1.0)**: `NeuroDnevnik-simulator.zip` je gotov build za iOS Simulator (uputstvo za instalaciju je u opisu Releasea). Za iPhone se aplikacija pokreće iz izvornog koda (ispod).
 
 ## Pokretanje
 
