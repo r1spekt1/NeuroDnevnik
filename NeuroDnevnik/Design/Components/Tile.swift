@@ -24,11 +24,9 @@ struct Tile: View {
                         .fill(light ? ND.C.graphite.opacity(0.1) : Color.white.opacity(0.18)))
                 Spacer()
                 if let badge {
-                    Text(badge)
+                    Text(badge.uppercased())
                         .font(ND.F.body(11, .bold, relativeTo: .caption2))
-                        .foregroundStyle(ND.C.graphite)
-                        .padding(.vertical, 4).padding(.horizontal, 8)
-                        .background(Capsule().fill(Color.white.opacity(0.9)))
+                        .tracking(0.8)
                 }
             }
             Spacer(minLength: 0)

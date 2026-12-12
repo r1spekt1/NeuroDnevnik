@@ -37,8 +37,7 @@ struct FieldEditSheet: View {
                     .font(ND.F.display(30))
                     .foregroundStyle(ND.C.text)
                 Spacer()
-                Button { dismiss() } label: { Chip(title: "Gotovo", active: true) }
-                    .buttonStyle(.plain)
+                DoneButton { dismiss() }
             }
             editor
             Spacer(minLength: 0)
@@ -62,9 +61,13 @@ struct FieldEditSheet: View {
     }
 
     private var typeEditor: some View {
-        FlowChips(items: AttackType.allCases, title: \.title, isOn: { draft.type == $0 }) { t in
-            draft.type = t
-            draft.aura = t.hasAura || (draft.aura && t != .migraine && t != .headache)
+        VStack(spacing: 8) {
+            ForEach(AttackType.allCases) { t in
+                SelectRow(title: t.title, on: draft.type == t) {
+                    draft.type = t
+                    draft.aura = t.hasAura || (draft.aura && t != .migraine && t != .headache)
+                }
+            }
         }
     }
 
@@ -144,21 +147,9 @@ struct MultiSelectList: View {
             VStack(spacing: 8) {
                 ForEach(all, id: \.self) { item in
                     let on = selection.contains(item)
-                    Button {
+                    SelectRow(title: Fmt.sentence(item), on: on) {
                         if on { selection.removeAll { $0 == item } } else { selection.append(item) }
-                    } label: {
-                        HStack {
-                            Text(Fmt.sentence(item)).font(ND.F.body(17))
-                            Spacer()
-                            Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                .font(.system(size: 20))
-                        }
-                        .foregroundStyle(on ? .white : ND.C.text)
-                        .padding(.vertical, 12).padding(.horizontal, 16)
-                        .background(RoundedRectangle(cornerRadius: 16).fill(on ? ND.C.cobalt : ND.C.surface))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
         }
@@ -203,67 +194,9 @@ struct MedicationEditor: View {
                         }
                     }
                 } label: {
-                    Chip(title: "+ Dodaj lijek")
+                    ActionLabel(title: "Dodaj lijek", icon: "plus", wide: true)
                 }
             }
         }
-    }
-}
-
-/// Wrapping chips (simple flow layout).
-struct FlowChips<T: Hashable>: View {
-    let items: [T]
-    let title: (T) -> String
-    let isOn: (T) -> Bool
-    let onTap: (T) -> Void
-
-    var body: some View {
-        FlowLayout(spacing: 8) {
-            ForEach(items, id: \.self) { item in
-                Button { onTap(item) } label: { Chip(title: title(item), active: isOn(item)) }
-                    .buttonStyle(.plain)
-            }
-        }
-    }
-}
-
-struct FlowLayout: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
-        return CGSize(width: proposal.width ?? rows.map(\.width).max() ?? 0,
-                      height: rows.reduce(0) { $0 + $1.height } + spacing * CGFloat(max(rows.count - 1, 0)))
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var y = bounds.minY
-        for row in arrange(width: bounds.width, subviews: subviews) {
-            var x = bounds.minX
-            for i in row.indices {
-                let size = subviews[i].sizeThatFits(.unspecified)
-                subviews[i].place(at: CGPoint(x: x, y: y), proposal: .unspecified)
-                x += size.width + spacing
-            }
-            y += row.height + spacing
-        }
-    }
-
-    private struct Row { var indices: [Int] = []; var width: CGFloat = 0; var height: CGFloat = 0 }
-
-    private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
-        var rows = [Row()]
-        for i in subviews.indices {
-            let size = subviews[i].sizeThatFits(.unspecified)
-            if !rows[rows.count - 1].indices.isEmpty && rows[rows.count - 1].width + spacing + size.width > width {
-                rows.append(Row())
-            }
-            var row = rows[rows.count - 1]
-            row.width += (row.indices.isEmpty ? 0 : spacing) + size.width
-            row.height = max(row.height, size.height)
-            row.indices.append(i)
-            rows[rows.count - 1] = row
-        }
-        return rows
     }
 }

@@ -37,22 +37,19 @@ struct QuickEntryView: View {
                 BackButton(systemName: "chevron.down") { vm.cancel(); dismiss() }
                 Spacer()
                 if vm.mode == .recording && vm.speech.isOnDevice {
-                    Chip(title: "Bez interneta", tint: ND.C.jade)
+                    Label("Bez interneta", systemImage: "wifi.slash")
+                        .font(ND.F.body(14, .semibold))
+                        .foregroundStyle(ND.C.jade)
                 }
             }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(subtitle)
-                    .font(ND.F.body(13, relativeTo: .footnote))
-                    .foregroundStyle(ND.C.muted)
-                if vm.showsTimer {
-                    Text(timerText)
-                        .font(ND.F.display(120))
-                        .foregroundStyle(ND.C.text)
-                        .monospacedDigit()
-                        .padding(.vertical, -26)
-                        .padding(.top, 8)
-                        .accessibilityLabel("Vrijeme snimanja \(Int(vm.elapsed)) sekundi")
-                }
+            if vm.showsTimer {
+                Text(timerText)
+                    .font(ND.F.display(120))
+                    .foregroundStyle(ND.C.text)
+                    .monospacedDigit()
+                    .padding(.vertical, -26)
+                    .padding(.top, 8)
+                    .accessibilityLabel("Vrijeme snimanja \(Int(vm.elapsed)) sekundi")
             }
             if vm.showsTimer { Waveform(bars: vm.bars, count: QuickEntryViewModel.barCount) }
             transcriptCard
@@ -67,14 +64,6 @@ struct QuickEntryView: View {
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ND.C.bg.ignoresSafeArea())
-    }
-
-    private var subtitle: String {
-        switch vm.mode {
-        case .recording: "Brzi unos · snimam"
-        case .typing: "Brzi unos · kucam"
-        case .processing: "Brzi unos · obrađujem"
-        }
     }
 
     private var timerText: String {
@@ -117,42 +106,37 @@ struct QuickEntryView: View {
     private var bottomControls: some View {
         switch vm.mode {
         case .recording:
-            VStack(spacing: 14) {
-                ZStack {
-                    Button { Task { await vm.finishRecording(now: app.now) } } label: { StopButton() }
-                        .buttonStyle(PressScaleStyle())
-                        .accessibilityLabel("Završi snimanje")
-                    HStack {
-                        Spacer()
-                        Button { vm.switchToTyping() } label: {
-                            Image(systemName: "keyboard")
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(ND.C.text)
-                                .frame(width: 48, height: 48)
-                                .background(Circle().fill(ND.C.surface))
-                        }
-                        .accessibilityLabel("Ukucaj umjesto govora")
+            ZStack {
+                Button { Task { await vm.finishRecording(now: app.now) } } label: { StopButton() }
+                    .buttonStyle(PressScaleStyle())
+                    .accessibilityLabel("Završi snimanje")
+                HStack {
+                    Spacer()
+                    Button { vm.switchToTyping() } label: {
+                        Image(systemName: "keyboard")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(ND.C.text)
+                            .frame(width: 48, height: 48)
+                            .background(Circle().fill(ND.C.surface))
                     }
+                    .accessibilityLabel("Ukucaj umjesto govora")
                 }
-                Text("Dodirni kad završiš")
-                    .font(ND.F.body(13, relativeTo: .footnote))
-                    .foregroundStyle(ND.C.muted)
             }
             .frame(maxWidth: .infinity)
         case .typing:
             HStack(spacing: 8) {
-                Button { vm.typedText = MockSpeechService.demoSentence } label: { Chip(title: "Primjer") }
-                Button { vm.notice = nil; Task { await vm.startRecording() } } label: { Chip(title: "Govori") }
-                Spacer()
-                Button { Task { await vm.submitTyped(now: app.now) } } label: { Chip(title: "Gotovo", active: true) }
-                    .disabled(vm.typedText.trimmingCharacters(in: .whitespaces).isEmpty)
+                ActionButton(title: "Primjer", icon: "text.quote", wide: true) { vm.typedText = MockSpeechService.demoSentence }
+                ActionButton(title: "Govori", icon: "mic.fill", wide: true) { vm.notice = nil; Task { await vm.startRecording() } }
+                ActionButton(title: "Gotovo", icon: "checkmark", primary: true, wide: true) {
+                    Task { await vm.submitTyped(now: app.now) }
+                }
+                .disabled(vm.typedText.trimmingCharacters(in: .whitespaces).isEmpty)
             }
-            .buttonStyle(.plain)
         case .processing:
             HStack {
                 Spacer()
                 ProgressView().tint(ND.C.ice)
-                Text("Pravim zapis…").font(ND.F.body(15)).foregroundStyle(ND.C.muted)
+                Text("Pravim zapis…").font(ND.F.body(16, .semibold)).foregroundStyle(ND.C.text)
                 Spacer()
             }
             .frame(height: 96)

@@ -15,7 +15,6 @@ struct ConfirmView: View {
 
     @State private var editing: EditField?
     @State private var manual = false
-    @State private var entryTime = Date()
 
     var body: some View {
         Group {
@@ -30,7 +29,6 @@ struct ConfirmView: View {
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(ND.C.bg.ignoresSafeArea())
-        .onAppear { entryTime = app.now }
         .sheet(item: $editing) { field in
             FieldEditSheet(field: field, draft: $draft)
                 .presentationDetents(field == .medications || field == .symptoms || field == .triggers ? [.large] : [.medium])
@@ -46,13 +44,8 @@ struct ConfirmView: View {
                 Spacer()
                 Avatar(initial: app.initial)
             }
-            VStack(alignment: .leading, spacing: 18) {
-                Text("Iz tvog unosa · \(Fmt.time(entryTime))")
-                    .font(ND.F.body(13, relativeTo: .footnote))
-                    .foregroundStyle(ND.C.muted)
-                DisplayTitle(text: "Provjeri zapis", size: 56)
-            }
-            chips
+            DisplayTitle(text: "Provjeri zapis", size: 56)
+            summary
             ScrollView {
                 VStack(alignment: .leading, spacing: ND.S.gapTight) {
                     fieldsCard
@@ -67,9 +60,6 @@ struct ConfirmView: View {
                     if !transcript.isEmpty {
                         TranscriptCard(text: transcript)
                     }
-                    Text("Izdvojio: \(source.label)")
-                        .font(ND.F.body(11, relativeTo: .caption2))
-                        .foregroundStyle(ND.C.muted.opacity(0.7))
                 }
             }
             .scrollIndicators(.hidden)
@@ -79,16 +69,13 @@ struct ConfirmView: View {
         }
     }
 
-    private var chips: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 6) {
-                Button { editing = .type } label: { Chip(title: draft.type?.title ?? "Tip napada?", active: true) }
-                Button { editing = .start } label: { Chip(title: draft.start.map(Fmt.time) ?? "Početak?") }
-                Button { editing = .medications } label: { Chip(title: medicationChip) }
-            }
-            .buttonStyle(.plain)
+    private var summary: some View {
+        HStack(spacing: 8) {
+            SummaryTile(label: "Tip", value: draft.type?.title.uppercased() ?? "?", highlighted: true) { editing = .type }
+            SummaryTile(label: "Početak", value: draft.start.map(Fmt.time) ?? "?") { editing = .start }
+            SummaryTile(label: "Lijek", value: medicationChip.uppercased()) { editing = .medications }
         }
-        .scrollIndicators(.hidden)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var fieldsCard: some View {
@@ -101,11 +88,11 @@ struct ConfirmView: View {
             }
             Button { editing = .intensity } label: {
                 FieldRow(label: "Intenzitet", value: draft.intensity.map { "\($0)/10" },
-                         pill: draft.intensity == nil ? "Dodaj" : nil)
+                         accessory: draft.intensity == nil ? .add : nil)
             }
             Button { editing = .duration } label: {
                 FieldRow(label: "Trajanje", value: draft.durationMinutes.map(Fmt.duration),
-                         placeholder: followUpText, pill: draft.durationMinutes == nil ? "kasnije" : nil, pillStyle: .ice)
+                         placeholder: followUpText, accessory: draft.durationMinutes == nil ? .later : nil)
             }
         }
         .buttonStyle(.plain)
@@ -121,10 +108,6 @@ struct ConfirmView: View {
                 Avatar(initial: app.initial)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text("Iz tvog unosa · \(Fmt.time(entryTime))")
-                    .font(ND.F.body(13, relativeTo: .footnote))
-                    .foregroundStyle(ND.C.muted)
-                    .padding(.bottom, 14)
                 DisplayTitle(text: "Nisam prepoznao", size: 56)
                 DisplayTitle(text: "napad", size: 56)
             }
@@ -161,7 +144,7 @@ struct ConfirmView: View {
     }
 
     private var medicationChip: String {
-        guard let first = draft.medications.first else { return "Lijek?" }
+        guard let first = draft.medications.first else { return "—" }
         let name = Fmt.sentence(first.name)
         return draft.medications.count > 1 ? "\(name) +\(draft.medications.count - 1)" : name
     }

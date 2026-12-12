@@ -24,13 +24,8 @@ struct InsightsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: ND.S.gapTight) {
                 TopBar(path: $path)
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("3 mjeseca · \(r.attackCount) napada")
-                        .font(ND.F.body(13, relativeTo: .footnote))
-                        .foregroundStyle(ND.C.muted)
-                    DisplayTitle(text: "Uvidi")
-                }
-                ChipRow(items: Filter.allCases, title: \.rawValue, selection: $filter)
+                DisplayTitle(text: "Uvidi")
+                SegmentedBar(items: Filter.allCases, title: \.rawValue, selection: $filter)
                 if r.hasEnoughData {
                     cards(r)
                 } else {
