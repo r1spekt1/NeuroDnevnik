@@ -28,20 +28,15 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: ND.S.gap) {
                 HStack {
-                    Text("Zdravo, \(app.firstName)")
-                        .font(ND.F.body(19, .semibold, relativeTo: .title3))
+                    Text(Fmt.weekdayDayMonth(now))
+                        .font(ND.F.body(17, .semibold, relativeTo: .headline))
                         .foregroundStyle(ND.C.text)
                     Spacer()
                     Avatar(initial: app.initial) { path.append(.settings) }
                 }
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(Fmt.weekdayDayMonth(now))
-                        .font(ND.F.body(13, relativeTo: .footnote))
-                        .foregroundStyle(ND.C.muted)
-                    DisplayTitle(text: "Tvoj dan")
-                }
+                DisplayTitle(text: "Tvoj dan")
                 DashedRule()
-                chips
+                navigation
                 tiles
                 recentSection
             }
@@ -52,7 +47,6 @@ struct HomeView: View {
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) { bottomBar }
         .background(ND.C.bg.ignoresSafeArea())
-        .overlay(alignment: .bottom) { toast.padding(.bottom, 190) }
         .fullScreenCover(isPresented: $showEntry) {
             QuickEntryView()
         }
@@ -69,14 +63,12 @@ struct HomeView: View {
 
     // MARK: Sections
 
-    private var chips: some View {
-        HStack(spacing: 6) {
-            Chip(title: "Danas", active: true)
-            Button { path.append(.calendar) } label: { Chip(title: "Sedmica") }
-            Button { path.append(.calendar) } label: { Chip(title: "Mjesec") }
-            Button { showTherapy = true } label: { Chip(title: "Terapija") }
+    private var navigation: some View {
+        HStack(spacing: 10) {
+            NavTile(icon: "calendar", title: "Kalendar") { path.append(.calendar) }
+            NavTile(icon: "chart.bar.fill", title: "Uvidi") { path.append(.insights) }
+            NavTile(icon: "doc.text.fill", title: "Izvještaj") { path.append(.report) }
         }
-        .buttonStyle(.plain)
     }
 
     private var tiles: some View {
@@ -112,7 +104,7 @@ struct HomeView: View {
     }
 
     private var therapyTile: some View {
-        Button { toggleTherapy() } label: {
+        Button { showTherapy = true } label: {
             Tile(icon: "pill",
                  value: prophylaxis?.timeText ?? "—",
                  key: prophylaxis?.name ?? "terapija",
@@ -120,28 +112,25 @@ struct HomeView: View {
                  fill: ND.C.ice, light: true)
         }
         .buttonStyle(PressScaleStyle())
-        .accessibilityHint("Dodirni da označiš da je terapija uzeta")
+        .accessibilityHint("Otvara terapiju")
     }
 
     private var recentSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Posljednji zapisi").font(ND.F.body(15)).foregroundStyle(ND.C.muted)
-                Spacer()
-                Button("Sve") { path.append(.calendar) }
-                    .font(ND.F.body(13, relativeTo: .footnote))
-                    .foregroundStyle(ND.C.muted)
-            }
-            .padding(.bottom, 4)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("POSLJEDNJI ZAPISI")
+                .font(ND.F.body(11, .bold, relativeTo: .caption2))
+                .tracking(0.8)
+                .foregroundStyle(ND.C.ice)
+                .padding(.top, 4)
             if recent.isEmpty {
-                Text("Još nema zapisa. Kad napad krene, drži dugme ispod.")
+                Text("Još nema zapisa. Kad napad krene, dodirni dugme ispod.")
                     .font(ND.F.body(16))
                     .foregroundStyle(ND.C.muted)
                     .padding(.vertical, 16)
             } else {
                 ForEach(recent) { a in
                     Button { path.append(.attack(a.id)) } label: {
-                        ListItemRow(title: a.titleWithIntensity, meta: meta(a))
+                        AttackRow(title: a.type.title, intensity: a.intensity, meta: meta(a))
                     }
                     .buttonStyle(.plain)
                 }
@@ -150,35 +139,14 @@ struct HomeView: View {
     }
 
     private var bottomBar: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 6) {
-                Button { path.append(.calendar) } label: { Chip(title: "Kalendar") }
-                Button { path.append(.insights) } label: { Chip(title: "Uvidi") }
-                Button { path.append(.report) } label: { Chip(title: "Izvještaj") }
-                Spacer()
-            }
-            .buttonStyle(.plain)
-            CTAButton(title: "Napad sada", caption: "Drži i reci šta se dešava", icon: "mic") {
-                showEntry = true
-            }
-            .accessibilityLabel("Napad sada. Snimi glasom šta se dešava.")
+        CTAButton(title: "Napad sada", caption: "Dodirni i reci šta se dešava", icon: "mic") {
+            showEntry = true
         }
+        .accessibilityLabel("Napad sada. Snimi glasom šta se dešava.")
         .padding(.horizontal, ND.S.screenH)
         .padding(.top, 8)
         .padding(.bottom, 4)
         .background(ND.C.bg)
-    }
-
-    @ViewBuilder
-    private var toast: some View {
-        if let text = app.toast {
-            Text(text)
-                .font(ND.F.body(15, .semibold))
-                .foregroundStyle(.white)
-                .padding(.vertical, 10).padding(.horizontal, 18)
-                .background(Capsule().fill(ND.C.jade))
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-        }
     }
 
     // MARK: Helpers
@@ -195,15 +163,6 @@ struct HomeView: View {
         let mean = all.isEmpty ? hours : all.reduce(0, +) / Double(all.count)
         return hours < 6 || hours < mean - 1
     }
-
-    private func toggleTherapy() {
-        if let ctx = todayContext {
-            ctx.prophylaxisTaken.toggle()
-        } else {
-            context.insert(DailyContext(day: app.today, prophylaxisTaken: true, source: "manual"))
-        }
-        try? context.save()
-    }
 }
 
 /// Therapy overview: prophylaxis plan and today's "uzeto" toggle.
@@ -215,7 +174,6 @@ struct TherapySheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: ND.S.gap) {
-            Text("Terapija").font(ND.F.body(13)).foregroundStyle(ND.C.muted)
             DisplayTitle(text: "Profilaksa", size: 44)
             if let plan {
                 WhiteCard {

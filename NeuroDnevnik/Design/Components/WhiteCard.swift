@@ -22,8 +22,7 @@ struct FieldRow: View {
     let label: String
     let value: String?
     var placeholder = "Nije rečeno"
-    var pill: String? = nil
-    var pillStyle: StatusPill.Style = .cobalt
+    var accessory: FieldAccessory? = nil
     var showDivider = true
 
     var body: some View {
@@ -46,7 +45,7 @@ struct FieldRow: View {
                     }
                 }
                 Spacer()
-                if let pill { StatusPill(title: pill, style: pillStyle) }
+                if let accessory { accessory.view }
             }
             .padding(.vertical, 12)
             .contentShape(Rectangle())
@@ -54,28 +53,38 @@ struct FieldRow: View {
     }
 }
 
-/// Home list item: title, meta, trailing arrow, bottom divider.
-struct ListItemRow: View {
+/// Home list item: intensity badge in its calendar color, type in Anton, date and duration.
+struct AttackRow: View {
     let title: String
+    let intensity: Int?
     let meta: String
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(ND.F.body(18)).foregroundStyle(ND.C.text)
-                    Text(meta).font(ND.F.body(12, relativeTo: .caption)).foregroundStyle(ND.C.muted)
-                }
-                Spacer()
-                Text("→")
-                    .font(ND.F.body(22))
+        HStack(spacing: 14) {
+            Text(intensity.map(String.init) ?? "–")
+                .font(ND.F.display(24))
+                .foregroundStyle(intensity.map { $0 >= 8 } == true ? ND.C.graphite : .white)
+                .frame(width: 48, height: 48)
+                .background(RoundedRectangle(cornerRadius: 14).fill(ND.intensityColor(intensity) ?? ND.C.line))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title.uppercased())
+                    .font(ND.F.display(22))
                     .foregroundStyle(ND.C.text)
-                    .accessibilityHidden(true)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text(meta)
+                    .font(ND.F.body(13, relativeTo: .footnote))
+                    .foregroundStyle(ND.C.muted)
             }
-            .padding(.vertical, 12)
-            Rectangle().fill(ND.C.line).frame(height: 1)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(ND.C.muted)
         }
-        .contentShape(Rectangle())
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 20).fill(ND.C.surface))
+        .contentShape(RoundedRectangle(cornerRadius: 20))
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(title), \(intensity.map { "jačina \($0) od 10" } ?? "jačina nije rečena"), \(meta)")
     }
 }

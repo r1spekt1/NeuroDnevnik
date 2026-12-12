@@ -44,7 +44,7 @@ git clone https://github.com/r1spekt1/NeuroDnevnik.git
 cd NeuroDnevnik && open NeuroDnevnik.xcodeproj
 ```
 
-U Xcodeu izaberi šemu **NeuroDnevnik** i simulator (npr. iPhone 17), pa **Run** (⌘R). Pri prvom pokretanju učitavaju se demo podaci (Ana P., 14 napada, „danas“ = nedjelja, 15. 11. 2026. u 07:12).
+U Xcodeu izaberi šemu **NeuroDnevnik** i simulator (npr. iPhone 17), pa **Run** (⌘R). Pri prvom pokretanju učitavaju se demo podaci (Ana P., 6 mjeseci zapisa, 14 napada u posljednja 3 mjeseca, „danas“ = nedjelja, 15. 11. 2026. u 07:12).
 
 Za pokretanje na telefonu: u *Signing & Capabilities* izaberi svoj tim (HealthKit capability je već uključen).
 

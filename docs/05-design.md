@@ -70,20 +70,19 @@ Use `Font.custom(name, size:relativeTo:)` so body text scales with Dynamic Type;
 ## Screens
 
 ### 1. Home — „Tvoj dan“ (`home.png`)
-- Top row: „Zdravo, {ime}“ + avatar (→ Settings).
-- „{Weekday}, {d}. {month}“ (13 muted, e.g. „Nedjelja, 15. novembar“) + display „TVOJ DAN“, dashed rule.
-- Chips: Danas (active) · Sedmica · Mjesec · Terapija.
-- Tiles (horizontal scroll): jade SAN „5 h 10 min / san noćas“ with badge „manje“ when < 6 h (or < personal mean − 1 h); lilac PRITISAK „1006 hPa / pritisak“ badge „pada“ when 24 h change < −3 hPa („raste“ > +3); ice TERAPIJA „08:00 / propranolol“ (tap → mark taken; show „uzeto ✓“ badge after).
-- „Posljednji zapisi“ + „Sve“ → last 3 attacks: „{Tip} · {i}/10“ / „{d}. {month} · {trajanje} h“.
-- Bottom CTA „NAPAD SADA / Drži i reci šta se dešava“. Long-press (or press-and-hold) starts recording immediately; tap opens Quick entry.
-- Add (not in mockup, needed for navigation): a row of 3 small chips above the CTA: „Kalendar“, „Uvidi“, „Izvještaj“.
+- Top row: „{Weekday}, {d}. {month}“ (15 SemiBold muted) + avatar (→ Settings). No greeting line.
+- Display „TVOJ DAN“, dashed rule.
+- Three big navigation buttons (NavTile: `surface`, radius 22, min 80 high, ice SF Symbol over an Anton 20 label): KALENDAR · UVIDI · IZVJEŠTAJ. The mockup had a chip row Danas · Sedmica · Mjesec · Terapija.
+- Tiles (horizontal scroll): jade SAN „5 h 10 min / san noćas“ with badge „manje“ when < 6 h (or < personal mean − 1 h); lilac PRITISAK „1006 hPa / pritisak“ badge „pada“ when 24 h change < −3 hPa („raste“ > +3); ice TERAPIJA „08:00 / propranolol“ (tap → therapy sheet with the „Danas uzeto“ toggle; show „uzeto ✓“ badge after).
+- Label POSLJEDNJI ZAPISI, then the last 3 attacks as AttackRow cards (`surface`, radius 20): intensity number in Anton on a 48 pt square in its calendar color, type in Anton 22 uppercase, „{d}. {month} · {trajanje}“ muted, chevron. Tile values are Anton 28; tiles 136 high.
+- Bottom CTA „NAPAD SADA / Dodirni i reci šta se dešava“: tap opens Quick entry, recording.
 
 ### 2. Quick entry — „Brzi unos“ (`unos.png`)
 - Full-screen cover. Top: `chevron.down` (dismiss/cancel) left, chip „Bez interneta“ (jade) right, only when on-device recognition is used.
 - „Brzi unos · snimam“ (13 muted), timer „0:12“ (Anton 120).
 - Waveform: 30 bars, 6 pt wide, 6 pt gaps, radius 3; spoken part `ice`, remaining `line`; heights driven by audio level.
 - Live transcript card (`surface`, radius 26): label „TRANSKRIPT UŽIVO“ (ice), text 20, blinking ice cursor.
-- Stop button: white circle 96 with cobalt rounded square 30 (radius 8), cobalt rings. Caption „Pusti dugme kad završiš“.
+- Stop button: white circle 96 with cobalt rounded square 30 (radius 8), cobalt rings. Caption „Dodirni kad završiš“ (tap to stop).
 - Hold-to-talk: recording while the finger is down; release → stop → extraction → Confirm. Also support tap-to-start/tap-to-stop. A keyboard icon switches to text entry (TextEditor in the same card, „Gotovo“ button).
 - Max 60 s; dim, no bright elements.
 
@@ -91,7 +90,7 @@ Use `Font.custom(name, size:relativeTo:)` so body text scales with Dynamic Type;
 - Top: back chevron, avatar. „Iz tvog unosa · {HH:mm}“, display „PROVJERI ZAPIS“ (56).
 - Chips: type (active cobalt), start time, main medication. Tap a chip to edit it.
 - White card with FieldRows: Simptomi, Mogući okidač, Intenzitet („Nije rečeno“ + „Dodaj“ → 1–10 slider sheet), Trajanje („Pitaću te popodne“ + „kasnije“ when nil → schedule a notification in 4 h). Any row tap → edit sheet.
-- Quote of the transcript (13 muted, 2 lines, „…“).
+- The whole transcript on a dark `surface` card labelled TRANSKRIPT (the mockup had a 2-line quote; the full text lets the user check what was heard).
 - Bottom: cobalt container + white inner CTA „SAČUVAJ ZAPIS“ with graphite check circle.
 - If no attack was recognized: display „NISAM PREPOZNAO NAPAD“, text „Pokušaj ponovo ili unesi ručno.“, buttons „Ponovo“ / „Ručni unos“.
 

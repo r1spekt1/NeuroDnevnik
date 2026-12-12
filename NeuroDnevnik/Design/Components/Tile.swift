@@ -9,7 +9,7 @@ struct Tile: View {
     var fill: Color = ND.C.jade
     var light = false            // ice tile: graphite text
     var width: CGFloat = 150
-    var height: CGFloat = 168
+    var height: CGFloat = 136
 
     private var fg: Color { light ? ND.C.graphite : .white }
 
@@ -24,16 +24,14 @@ struct Tile: View {
                         .fill(light ? ND.C.graphite.opacity(0.1) : Color.white.opacity(0.18)))
                 Spacer()
                 if let badge {
-                    Text(badge)
+                    Text(badge.uppercased())
                         .font(ND.F.body(11, .bold, relativeTo: .caption2))
-                        .foregroundStyle(ND.C.graphite)
-                        .padding(.vertical, 4).padding(.horizontal, 8)
-                        .background(Capsule().fill(Color.white.opacity(0.9)))
+                        .tracking(0.8)
                 }
             }
             Spacer(minLength: 0)
             Text(value)
-                .font(ND.F.body(21, .bold, relativeTo: .title3))
+                .font(ND.F.display(28))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(key)

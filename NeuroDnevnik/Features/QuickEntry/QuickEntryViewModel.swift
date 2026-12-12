@@ -27,13 +27,21 @@ final class QuickEntryViewModel {
         self.speech = speech
     }
 
-    var liveText: String { mode == .typing ? typedText : speech.transcript }
+    /// True while typing, and while processing what was typed.
+    private var typed = false
+
+    var liveText: String { typed ? typedText : speech.transcript }
+    /// Timer and waveform belong to speech, not to a typed entry.
+    var showsTimer: Bool { !typed }
 
     func startRecording() async {
+        typed = false
         guard await speech.requestAuthorization() else {
             switchToTyping(notice: "Nema dozvole za mikrofon ili govor. Ukucaj šta se dešava.")
             return
         }
+        // The keyboard was tapped while permission was being checked: stay in typing.
+        guard !typed else { return }
         do {
             try speech.start()
         } catch {
@@ -75,6 +83,7 @@ final class QuickEntryViewModel {
             speech.cancel()
         }
         self.notice = notice
+        typed = true
         mode = .typing
     }
 
@@ -96,7 +105,7 @@ final class QuickEntryViewModel {
         showConfirm = true
     }
 
-    /// Back from Confirm with "Ponovo".
+    /// Back from Confirm: ready to record again.
     func reset() {
         result = nil
         showConfirm = false

@@ -12,10 +12,16 @@ nonisolated enum Fmt {
                                  "julu", "avgustu", "septembru", "oktobru", "novembru", "decembru"]
     /// Index = Calendar weekday − 1 (1 = Sunday).
     static let weekdays = ["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"]
+    /// Monday first, accusative for "u {day}" ("napada u četvrtak").
+    static let weekdaysAccusative = ["ponedjeljak", "utorak", "srijedu", "četvrtak", "petak", "subotu", "nedjelju"]
+    /// Monday first, one letter for chart labels.
+    static let weekdaysLetter = ["P", "U", "S", "Č", "P", "S", "N"]
 
     static var cal: Calendar { AppCalendar.calendar }
 
     static func month(_ d: Date) -> String { months[cal.component(.month, from: d) - 1] }
+    /// "nov"
+    static func monthShort(_ d: Date) -> String { monthsShort[cal.component(.month, from: d) - 1] }
     static func monthLocative(_ d: Date) -> String { monthsLocative[cal.component(.month, from: d) - 1] }
 
     /// "15. novembar"

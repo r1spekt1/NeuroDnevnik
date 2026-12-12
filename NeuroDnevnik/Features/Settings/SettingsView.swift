@@ -11,7 +11,6 @@ struct SettingsView: View {
     @State private var confirmDemo = false
     @State private var confirmDelete = false
     @State private var refreshing = false
-    @State private var contextStatus: String?
 
     private var prophylaxis: TherapyPlan? { plans.first { $0.isProphylaxis } }
 
@@ -20,10 +19,7 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: ND.S.gap) {
                 BackButton()
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("Neuro Dnevnik").font(ND.F.body(13, relativeTo: .footnote)).foregroundStyle(ND.C.muted)
-                    DisplayTitle(text: "Podešavanja", size: 52)
-                }
+                DisplayTitle(text: "Podešavanja", size: 52)
 
                 section("Profil") {
                     WhiteCard(vertical: 10) {
@@ -52,30 +48,22 @@ struct SettingsView: View {
                 section("Podaci") {
                     WhiteCard(vertical: 10) {
                         Toggle(isOn: $app.useDemoDate) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Demo datum (15. 11. 2026)").font(ND.F.body(16, .semibold))
-                                Text("Isključi za pravi datum, vrijeme i zdravlje.")
-                                    .font(ND.F.body(12)).foregroundStyle(ND.C.cardMuted)
-                            }
+                            Text("Demo datum (15. 11. 2026)").font(ND.F.body(16, .semibold))
                         }
                         .tint(ND.C.cobalt)
                         .padding(.vertical, 12)
                         Rectangle().fill(ND.C.cardLine).frame(height: 1)
                         actionRow("Učitaj demo podatke") { confirmDemo = true }
                         Rectangle().fill(ND.C.cardLine).frame(height: 1)
-                        actionRow("Obriši sve podatke", destructive: true) { confirmDelete = true }
-                    }
-                    if !app.useDemoDate {
-                        Button { Task { await refreshContext() } } label: {
-                            HStack {
-                                Chip(title: refreshing ? "Osvježavam…" : "Osvježi vrijeme i zdravlje")
-                                if let contextStatus {
-                                    Text(contextStatus).font(ND.F.body(12)).foregroundStyle(ND.C.muted)
-                                }
+                        if !app.useDemoDate {
+                            Rectangle().fill(ND.C.cardLine).frame(height: 1)
+                            actionRow(refreshing ? "Osvježavam…" : "Osvježi vrijeme i zdravlje") {
+                                Task { await refreshContext() }
                             }
+                            .disabled(refreshing)
                         }
-                        .buttonStyle(.plain)
-                        .disabled(refreshing)
+                        Rectangle().fill(ND.C.cardLine).frame(height: 1)
+                        actionRow("Obriši sve podatke", destructive: true) { confirmDelete = true }
                     }
                 }
 
@@ -83,19 +71,17 @@ struct SettingsView: View {
                     WhiteCard(vertical: 10) {
                         FieldRow(label: "Izdvajanje zapisa", value: FoundationModelsExtractor.statusText, showDivider: false)
                         FieldRow(label: "Govor u tekst", value: speechStatus)
-                        FieldRow(label: "Internet", value: "Samo vremenska prognoza (Open-Meteo), lokacija zaokružena na 2 decimale.")
+                        FieldRow(label: "Internet", value: "Samo vremenska prognoza")
                     }
                 }
 
                 section("O aplikaciji") {
                     WhiteCard(vertical: 14) {
-                        Text("Neuro Dnevnik — dnevnik napada koji razumije govor.")
+                        Text("Svi podaci ostaju na telefonu.")
                             .font(ND.F.body(16, .semibold))
-                        Text("Govor se pretvara u zapis na telefonu. Nema naloga, servera ni analitike. Zdravstveni podaci napuštaju telefon samo kao PDF koji ti podijeliš.")
+                        Text("Zapažanja iz dnevnika, nisu dijagnoza. Napad duži od 5 minuta: pozovi 124.")
                             .font(ND.F.body(14)).foregroundStyle(ND.C.cardMuted).padding(.top, 6)
-                        Text("Zapažanja iz dnevnika, nisu dijagnoza. Za savjet o terapiji obrati se ljekaru. Napad duži od 5 minuta je hitno stanje: pozovi 124.")
-                            .font(ND.F.body(14, .semibold)).padding(.top, 10)
-                        Text("Verzija \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0") · fontovi Anton i Archivo (SIL OFL)")
+                        Text("Verzija \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
                             .font(ND.F.body(12)).foregroundStyle(ND.C.cardMuted).padding(.top, 10)
                     }
                 }
@@ -109,7 +95,7 @@ struct SettingsView: View {
             Button("Učitaj", role: .destructive) { loadDemo() }
             Button("Otkaži", role: .cancel) {}
         } message: {
-            Text("Svi postojeći zapisi biće zamijenjeni demo podacima (Ana, 14 napada).")
+            Text("Svi postojeći zapisi biće zamijenjeni demo podacima (Ana, 6 mjeseci zapisa).")
         }
         .confirmationDialog("Obrisati sve podatke?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Obriši sve", role: .destructive) { deleteAll() }
@@ -159,8 +145,8 @@ struct SettingsView: View {
     }
 
     private var speechStatus: String {
-        guard let r = SFSpeechRecognizer(locale: Locale(identifier: "hr-HR")) else { return "Nije dostupno, koristi kucanje" }
-        return r.supportsOnDeviceRecognition ? "Hrvatski (hr-HR), na telefonu, bez interneta" : "Hrvatski (hr-HR), preko interneta"
+        guard let r = SFSpeechRecognizer(locale: Locale(identifier: "hr-HR")) else { return "Nije dostupno" }
+        return r.supportsOnDeviceRecognition ? "Na telefonu" : "Preko interneta"
     }
 
     // MARK: Actions
@@ -188,7 +174,7 @@ struct SettingsView: View {
         refreshing = true
         let outcome = await ContextService().refresh(day: app.now, in: context)
         refreshing = false
-        contextStatus = [outcome.weather ? "pritisak ✓" : "pritisak ✗", outcome.health ? "zdravlje ✓" : "zdravlje: nema podataka"]
-            .joined(separator: " · ")
+        app.showToast([outcome.weather ? "pritisak ✓" : "pritisak ✗", outcome.health ? "zdravlje ✓" : "zdravlje: nema podataka"]
+            .joined(separator: " · "))
     }
 }

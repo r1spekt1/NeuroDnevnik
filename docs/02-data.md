@@ -137,16 +137,18 @@ Both extractors are tested against `data/test_utterances.json`.
 
 ## Demo data (`data/demo_seed.json`)
 
-Synthetic, deterministic, consistent with the mockups. Persona Ana P., 29, migraine with aura, Podgorica (42.44, 19.26). Window 2026-08-15 … 2026-11-15. Prophylaxis propranolol 40 mg at 08:00 since 2026-10-01; acute sumatriptan 50 mg.
+Synthetic, deterministic, consistent with the mockups. Persona Ana P., 29, migraine with aura, Podgorica (42.44, 19.26). Data 2026-05-15 … 2026-11-15 (6 months, 29 attacks, 185 days); the default 3-month window is 2026-08-15 … 2026-11-15 and its numbers below did not change when the older months were added. Prophylaxis propranolol 40 mg at 08:00 since 2026-10-01; acute sumatriptan 50 mg.
 
-- `attacks`: 14 attacks (weekly counts from the week of Aug 17: 1,0,1,1,0,1,1,1,1,0,1,2,4). November: 2, 5, 9, 12, 13, 15.
-- `daily_context`: 93 days with `sleep_hours` (night before), `resting_hr`, `steps`, `pressure_msl_hpa`, `pressure_change_24h_hpa`, `propranolol_taken`.
+- `attacks`: 29 attacks; 14 in the 3-month window (weekly counts from the week of Aug 17: 1,0,1,1,0,1,1,1,1,0,1,2,4). November: 2, 5, 9, 12, 13, 15.
+- `daily_context`: 185 days (93 in the 3-month window) with `sleep_hours` (night before), `resting_hr`, `steps`, `pressure_msl_hpa`, `pressure_change_24h_hpa`, `propranolol_taken`.
 - `expected_stats` — what the app must compute from this data (use as unit-test oracle):
   - 14 attacks; average intensity 6.07 (shown "6,1"); before prophylaxis 6.75 ("6,8"), from 2026-10-01 5.80 ("5,8")
   - average duration 4.5 h; 11 of 14 attacks after a night < 6 h; 6 of 14 on days with pressure drop > 5 hPa
   - sumatriptan taken 12×, helped (full or partial) 9×
   - 22 short nights and 14 pressure-drop days in total (needed for the relative comparison)
   - November: 6 attacks, average intensity 5.67 → the app shows **5,7** (the mockup says 5,8: the app's computed value wins)
+  - deeper statistics (docs/04-insights.md › Patterns): keys starting with `3m_` (3-month window) and `6m_` (6 months)
+- The older months (May–Aug) were generated once by a deterministic script: about 5 attacks a month before prophylaxis, mean intensity ≈ 7, triggers also include „menstruacija“, „stres“, „vrućina“, „alkohol“, „preskočen obrok“; one attack without intensity and one without duration (as when the user does not say it).
 
 "Today" in the demo is **Sunday, 15 November 2026, 07:12**. Add a debug setting `demoToday` (default on when demo data is loaded) so Home/Calendar render as on the mockups; when off, use the real date.
 

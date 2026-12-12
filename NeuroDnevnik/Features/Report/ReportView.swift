@@ -21,22 +21,16 @@ struct ReportView: View {
         let data = data
         VStack(alignment: .leading, spacing: ND.S.gapTight) {
             TopBar(path: $path)
-            VStack(alignment: .leading, spacing: 18) {
-                Text("Za kontrolu kod neurologa")
-                    .font(ND.F.body(13, relativeTo: .footnote))
-                    .foregroundStyle(ND.C.muted)
-                DisplayTitle(text: "Izvještaj")
-            }
+            DisplayTitle(text: "Izvještaj")
             HStack(spacing: 6) {
-                ChipRow(items: [1, 3, 6], title: { $0 == 1 ? "1 mjesec" : ($0 == 3 ? "3 mjeseca" : "6 mjeseci") },
+                SegmentedBar(items: [1, 3, 6], title: { $0 == 1 ? "1 mjesec" : ($0 == 3 ? "3 mjeseca" : "6 mjeseci") },
                         selection: $months)
-                Spacer(minLength: 0)
                 Button { showQR = true } label: {
                     Image(systemName: "qrcode")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(ND.C.graphite)
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(ND.C.clinic))
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(ND.C.text)
+                        .frame(width: 52, height: 52)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(ND.C.surface))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("QR kod")
@@ -104,10 +98,8 @@ struct QRSheet: View {
                 HStack {
                     Text("QR KOD").font(ND.F.display(30)).foregroundStyle(ND.C.text)
                     Spacer()
-                    Button { dismiss() } label: { Chip(title: "Gotovo", active: true) }.buttonStyle(.plain)
+                    DoneButton { dismiss() }
                 }
-                Text("Ljekar skenira kod kamerom i dobija kratak pregled kao tekst.")
-                    .font(ND.F.body(15)).foregroundStyle(ND.C.muted)
                 if let img = ReportService.qrImage(summary) {
                     Image(uiImage: img)
                         .interpolation(.none)
