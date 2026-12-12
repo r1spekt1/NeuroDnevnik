@@ -1,0 +1,70 @@
+# NOTES — stanje, mjerenja, ograničenja
+
+Okruženje u kojem je aplikacija napravljena i testirana: macOS 27.2, Xcode 27.2, iOS 27.2 simulator (iPhone 17), deployment target iOS 26.0, Swift 6, Mac sa Apple siliconom i uključenim Apple Intelligence.
+
+## Tačnost izdvajanja (`data/test_utterances.json`, 15 rečenica)
+
+**Sistem pravila (`RuleBasedExtractor`)** — 15/15 rečenica potpuno tačno.
+
+| Polje | Tačno |
+| --- | --- |
+| tip | 15/15 |
+| početak | 15/15 |
+| intenzitet | 15/15 |
+| trajanje | 15/15 |
+| aura | 15/15 |
+| simptomi | 15/15 |
+| lijekovi (naziv + doza) | 15/15 |
+| efekat lijeka | 15/15 |
+| okidači | 15/15 |
+| ko je unio | 15/15 |
+
+Važno: pravila su pisana uz ovih 15 rečenica, pa je ovo tačnost na istom skupu na kojem su pravila podešena, ne na novim rečenicama. Za pošten broj treba novi skup rečenica koje nisu korišćene pri pisanju pravila.
+
+**Apple Foundation Models (`FoundationModelsExtractor`)**, u simulatoru (model dostupan):
+
+- 9–10/15 rečenica model odbija sa „May contain sensitive content“ (zavisi od pokretanja), i uz `permissiveContentTransformations` i `useCase: .contentTagging`.
+- Sam model: 1/15 rečenica potpuno tačno. Pogađa trajanje kad nije rečeno (npr. 140 min), ostavlja tip prazan i izmišlja lijekove iz liste „poznatih lijekova“ u uputstvu (t07: sumatriptan i propranolol, a u rečenici ih nema).
+- Zato `ExtractionService` radi obrnuto od `docs/03-architecture.md`: **pravila su primarna** za vrijeme, brojeve, lijekove i to ko je unio; model samo dodaje tip kad ga pravila nisu našla i simptome/okidače sa dozvoljene liste. U rečenicama na koje model odgovori (5–6 po pokretanju) spojeni rezultat je uvijek tačan; ostale idu na pravila. Ukupno: 15/15. Jedan prolaz kroz 15 rečenica traje 35 s do 3,5 min u simulatoru.
+- Na iPhoneu 14 i uređajima bez Apple Intelligence radi samo sistem pravila (Podešavanja › Na telefonu pokazuje status).
+
+## Uvidi (`InsightsEngineTests` nad `demo_seed.json`)
+
+Svi brojevi se računaju iz podataka i slažu se sa `expected_stats`:
+
+- SAN: 11 od 14 napada nakon noći < 6 h (22 kratke noći u 93 dana)
+- PRITISAK: 6 od 14 u danima pada > 5 hPa (14 takvih dana)
+- TERAPIJA: sumatriptan 12×, pomogao 9× („9 od 12“)
+- INTENZITET: 6,8 → 5,8 od početka profilakse (1. 10. 2026)
+- Izvještaj: 14 napada, prosjek 6,1, trajanje 4,5 h, sedmice `1,0,1,1,0,1,1,1,1,0,1,2,4`, česti okidači „malo sna, pad pritiska“
+- Novembar: 6 napada, prosjek **5,7** (na slici `kalendar.png` piše 5,8; aplikacija prikazuje izračunatu vrijednost, kako handoff traži)
+
+## Odluke
+
+- **Demo sat:** kad je uključen „Demo datum“, aplikacija kreće od nedjelje 15. 11. 2026. u 07:12 i dalje teče u realnom vremenu (kao na slikama).
+- **Napad 15. 11. u 07:30 iz demo podataka** je upravo onaj koji se snima u demou. Home ga ne prikazuje dok demo sat ne dođe do 07:30 (kao na `home.png`), a kalendar i uvidi ga računaju (kao na `kalendar.png` i `uvidi.png`, 14 napada). Ako se u demou snimi novi zapis, on je 15. napad, pa se uvidi računaju iznova (npr. 12 od 15). Za demo sa tačno „11 od 14“ poslije snimanja: prije demoa u Kalendaru otvori 15. 11. → zapis → Obriši, pa snimi isti napad.
+- **Pritisak na Home ekranu** je iz demo podataka za 15. 11. (994,5 → „995 hPa“), na slici je 1006.
+- **Tekstovi** su crnogorski (latinica, ijekavica) direktno u SwiftUI `Text` (ključevi za lokalizaciju); `Localizable.xcstrings` nije napravljen.
+- **Boje:** samo paleta iz `design/Theme.swift`; dodate su dvije nijanse koje postoje u `mockups.html` (`#E6ECF0` linije i `#2D3E4E` tekst na papiru izvještaja).
+- **Govor:** Apple Speech sa `hr-HR` (srpski/crnogorski ne postoje). „Bez interneta“ se prikazuje samo kad je prepoznavanje na uređaju.
+
+## Šta ne radi u simulatoru (radi rezervno rješenje)
+
+- **HealthKit:** nema podataka u simulatoru; Home pokazuje „—“ za san kad je demo datum isključen. Na telefonu traži dozvolu i čita san, puls u mirovanju i korake.
+- **Mikrofon/govor:** zavisi od Mac mikrofona i dozvola; ako nisu dostupni, unos prelazi na kucanje. Za snimke ekrana postoji `-mockSpeech YES`.
+- **Avionski režim** nije moguće uključiti u simulatoru; aplikacija ne koristi mrežu osim Open-Meteo, a bez mreže pritisak ostaje iz demo/keširanih podataka.
+
+## Provjereno ručno u simulatoru
+
+- Hladan start sa demo podacima → Home kao na `home.png`.
+- Napad sada → demo rečenica → Provjeri zapis (Migrena sa aurom · 07:30 · Sumatriptan, „Vidna aura, lijevo oko“, „Malo sna (5 h)“) → Dodaj intenzitet → Sačuvaj → zapis na Home ekranu.
+- „Danas bez napada, sve ok.“ → „Nisam prepoznao napad“ sa „Ponovo“ / „Ručni unos“.
+- Odbijene dozvole (govor, notifikacije, lokacija): bez pada, rezervna rješenja rade.
+- Izvještaj → PDF (jedna A4 stranica, č ć š ž đ ispravni) → share sheet; QR sa sažetkom.
+- Demo datum isključen → pravi datum, pritisak uživo sa Open-Meteo (Podgorica kad lokacija nije dozvoljena).
+
+## Nije urađeno (po „Cut list“ iz `docs/06-build-plan.md`)
+
+1. Onboarding ekrani (dozvole se traže pri prvoj upotrebi).
+2. Epilepsija kao poseban režim (tip „Epileptični napad“ i banner za napad duži od 5 minuta postoje).
+3. Link za preuzimanje: repozitorijum je privatan; za predaju treba ga učiniti javnim ili dodati Release sa simulator buildom (vidi `NEXT_STEPS.md` van repozitorijuma).

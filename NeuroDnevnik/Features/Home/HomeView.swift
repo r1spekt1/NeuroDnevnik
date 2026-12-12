@@ -56,6 +56,11 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $showEntry) {
             QuickEntryView()
         }
+        .task(id: app.useDemoDate) {
+            // Real date: fetch today's pressure (Open-Meteo) and HealthKit data. Demo data stays as is.
+            guard !app.useDemoDate else { return }
+            await ContextService().refresh(day: app.now, in: context)
+        }
         .sheet(isPresented: $showTherapy) {
             TherapySheet(plan: prophylaxis, context: todayContext)
                 .presentationDetents([.medium])

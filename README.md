@@ -1,43 +1,96 @@
-# Neuro Dnevnik — handoff za Claude Code
+# Neuro Dnevnik
 
-Sve što imamo o projektu, spremno da Claude Code noćas napravi iOS aplikaciju (SwiftUI). Demo je u 13:30.
+**Dnevnik napada koji razumije govor.** iOS aplikacija za osobe s migrenom (kasnije i epilepsijom): kažeš šta se desilo tokom napada, a aplikacija od toga na telefonu napravi strukturiran zapis, poveže ga sa snom, pulsom i vremenskim pritiskom, pokaže jednostavna zapažanja i napravi PDF od jedne strane za neurologa.
 
-## Šta je unutra
+Projekat za predmet FIST3ST Savremene tehnologije.
 
-| Fajl | Šta sadrži |
-| --- | --- |
-| `CLAUDE.md` | Glavna uputstva za Claude Code: stek, pravila, definicija gotovog. Claude Code ga čita sam. |
-| `docs/01-product.md` | Koncept, problem, korisnici, obim MVP-a, funkcionalni i nefunkcionalni zahtjevi |
-| `docs/02-data.md` | Izvori podataka i učestalost, SwiftData modeli, JSON šema za ekstrakciju, prompt, pravila za rezervni sistem, demo podaci |
-| `docs/03-architecture.md` | Arhitektura, Apple frameworci, struktura projekta, navigacija, privatnost, Info.plist tekstovi |
-| `docs/04-insights.md` | Kako se računaju uvidi, boje kalendara, brojevi u izvještaju |
-| `docs/05-design.md` | Brending, boje, fontovi, komponente i specifikacija svakog ekrana |
-| `docs/06-build-plan.md` | Plan noći po satima, šta prvo izbaciti, rizici, scenario za demo, checklista |
-| `design/mockups.html` | Izvorni dizajn svih 6 ekrana (tačan CSS) |
-| `design/screens/*.png` | Ekrani kao slike (+ `_overview.png`) |
-| `design/Theme.swift` | Boje, fontovi i osnovne komponente za SwiftUI |
-| `design/fonts/` | Anton i Archivo (SIL OFL licenca, smiju se ugraditi u aplikaciju) |
-| `data/demo_seed.json` | Demo podaci (Ana, 14 napada, 93 dana konteksta) koji daju tačno brojeve sa ekrana |
-| `data/medications_me.json` | Rječnik lijekova za prepoznavanje |
-| `data/test_utterances.json` | 15 rečenica sa tačnim očekivanim zapisom, za testove |
+| Tvoj dan | Brzi unos | Provjeri zapis |
+| --- | --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Brzi unos](docs/screenshots/unos.png) | ![Provjeri zapis](docs/screenshots/potvrda.png) |
+| **Kalendar** | **Uvidi** | **Izvještaj** |
+| ![Kalendar](docs/screenshots/kalendar.png) | ![Uvidi](docs/screenshots/uvidi.png) | ![Izvještaj](docs/screenshots/izvjestaj.png) |
 
-## Kako početi
+PDF za ljekara (jedna A4 stranica): [`docs/screenshots/izvjestaj-pdf.png`](docs/screenshots/izvjestaj-pdf.png)
 
-1. Raspakuj folder i otvori ga u terminalu (ovo postaje root repozitorijuma, ili ga kopiraj u prazan folder projekta).
-2. `git init && git add . && git commit -m "Handoff"`
-3. Pokreni `claude` u tom folderu i pošalji:
+## Šta aplikacija radi
 
-> Pročitaj CLAUDE.md i sve u docs/ redom koji CLAUDE.md navodi. Zatim napravi Xcode projekat NeuroDnevnik i radi po docs/06-build-plan.md, milestone po milestone. Poslije svakog milestone-a pokreni build, uporedi ekran sa design/screens/*.png i napravi commit. Ako nešto Apple-specifično ne radi u simulatoru, nastavi sa rezervnim rješenjem i zapiši to u NOTES.md.
+- **Napad sada:** jedno veliko dugme, snimanje govora (Apple Speech, `hr-HR`), transkript uživo, talasni oblik, tajmer. Ako mikrofon ili govor nisu dozvoljeni, unos se kuca.
+- **Izdvajanje zapisa na telefonu:** tip napada, početak, intenzitet, trajanje, aura, simptomi, lijekovi (s dozom i efektom), okidači, ko je unio. Sistem pravila radi uvijek; Apple Foundation Models se koristi kad je dostupan (iPhone 15 Pro ili noviji, Apple Intelligence uključen), uz timeout od 8 s.
+- **Model ne pogađa:** šta nije rečeno ostaje „Nije rečeno“ uz „Dodaj“; za trajanje aplikacija pita kasnije (lokalna notifikacija za 4 h).
+- **Provjeri zapis:** svako polje se mijenja jednim dodirom, pa se zapis čuva.
+- **Kalendar:** mjesec obojen po intenzitetu, filteri, statistika mjeseca, detalj dana i napada (izmjena, brisanje).
+- **Uvidi:** obična statistika, ne AI (san < 6 h, pad pritiska > 5 hPa, efekat akutnog lijeka, intenzitet prije i poslije profilakse). Prikazuju se tek od 8 zapisa, uvijek uz „Zapažanja iz dnevnika, nisu dijagnoza.“
+- **Izvještaj:** period 1/3/6 mjeseci, PDF jedne A4 stranice (ImageRenderer), dijeljenje preko share sheeta, QR kod sa kratkim tekstualnim sažetkom.
+- **Kontekst:** san, puls u mirovanju i koraci iz HealthKita (na uređaju), pritisak sa Open-Meteo (lokacija zaokružena na 2 decimale, rezervno Podgorica).
+- **Podešavanja:** ime, podsjetnik za terapiju, demo datum, učitavanje demo podataka, brisanje svih podataka, status AI-ja i govora na telefonu.
 
-## Odluke koje su već donesene
+## Privatnost
 
-- iOS 26, SwiftUI, SwiftData, bez dodatnih biblioteka.
-- Govor u tekst: Apple Speech sa hrvatskim (`hr-HR`), jer srpski nije podržan.
-- Ekstrakcija: Apple Foundation Models na uređaju, uz rezervni sistem pravila koji uvijek radi. Na iPhoneu 14 radiće samo pravila (model traži iPhone 15 Pro ili noviji).
-- Uvidi: obična statistika, ne AI.
-- Demo datum: nedjelja, 15. novembar 2026, kao na ekranima.
+Sve se obrađuje na telefonu: nema servera, naloga ni analitike. Jedini mrežni poziv je vremenska prognoza (Open-Meteo). Zdravstveni podaci napuštaju telefon samo kao PDF koji korisnik sam podijeli. SwiftData baza ima iOS Data Protection `.complete`.
 
-## Na šta paziti
+## Pokretanje
 
-- Kurs daje 0 poena ako link za preuzimanje aplikacije ne radi. Odluči do ujutru da li je to TestFlight (traži plaćen Apple Developer nalog) ili GitHub repo uz build i video.
-- Brojevi u kalendaru za novembar iz demo podataka daju 5,7, a na slici piše 5,8. Aplikacija treba da prikaže izračunatu vrijednost.
+Potrebno: macOS sa **Xcode 26** ili novijim, iOS 26 simulator ili iPhone sa iOS 26. Bez dodatnih biblioteka.
+
+```bash
+git clone https://github.com/r1spekt1/NeuroDnevnik.git
+```
+
+```bash
+cd NeuroDnevnik && open NeuroDnevnik.xcodeproj
+```
+
+U Xcodeu izaberi šemu **NeuroDnevnik** i simulator (npr. iPhone 17), pa **Run** (⌘R). Pri prvom pokretanju učitavaju se demo podaci (Ana P., 14 napada, „danas“ = nedjelja, 15. 11. 2026. u 07:12).
+
+Za pokretanje na telefonu: u *Signing & Capabilities* izaberi svoj tim (HealthKit capability je već uključen).
+
+Simulirani govor (simulator bez mikrofona, snimci ekrana): u šemi dodaj argument `-mockSpeech YES`; aplikacija tada „izgovori“ demo rečenicu.
+
+### Testovi
+
+```bash
+xcodebuild test -project NeuroDnevnik.xcodeproj -scheme NeuroDnevnik -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+- `ExtractorTests`: 15 rečenica iz `data/test_utterances.json` kroz sistem pravila, tačnost po poljima.
+- `FoundationModelsExtractorTests`: iste rečenice kroz Foundation Models (preskače se kad model nije dostupan).
+- `InsightsEngineTests`: brojevi iz `expected_stats` u `data/demo_seed.json` (11 od 14, 6 od 14, 9 od 12, 6,8 → 5,8 …).
+
+Rezultati i ograničenja: [`NOTES.md`](NOTES.md).
+
+## Demo (≈ 3 min)
+
+1. Home: „Ovo je Anin dan: spavala je 5 h 10 min, pritisak pada, terapija u 08:00.“
+2. **NAPAD SADA**, reci: „Aura, cik-cak u lijevom oku od pola osam, uzela sam sumatriptan, noćas sam spavala pet sati.“
+3. Provjeri zapis: intenzitet „Nije rečeno“ → Dodaj → 6 → Sačuvaj.
+4. Kalendar: današnji dan obojen, statistika mjeseca.
+5. Uvidi: „11 od 14 napada nakon noći kraće od 6 sati — statistika, ne AI.“
+6. Izvještaj: 3 mjeseca → Podijeli PDF; QR kod.
+7. Privatnost: sve je na telefonu, sa interneta stiže samo vremenska prognoza.
+
+## Struktura
+
+```
+NeuroDnevnik/
+  App/          ulaz u aplikaciju, AppState (demo sat, profil), SwiftData, navigacija
+  Design/       Theme (boje, fontovi), formatiranje datuma i brojeva, komponente
+  Models/       Attack, MedicationIntake, DailyContext, TherapyPlan
+  Services/
+    Speech/       SpeechService (Apple Speech hr-HR + mock)
+    Extraction/   RuleBasedExtractor, FoundationModelsExtractor, ExtractionService, MedicationDictionary
+    Context/      WeatherService (Open-Meteo), HealthService (HealthKit), ContextService
+    Insights/     InsightsEngine
+    Report/       ReportService (PDF, QR)
+    Demo/         DemoSeeder
+    Notifications/
+  Features/     Home, QuickEntry, Confirm, Calendar, Detail, Insights, Report, Settings
+NeuroDnevnikTests/
+data/           demo podaci, rječnik lijekova, test rečenice
+design/         izvorni dizajn (mockups.html, PNG ekrani, fontovi)
+docs/           specifikacija iz handoffa (00–06), screenshotovi
+tools/          make_icon.swift (generiše ikonu aplikacije)
+```
+
+## Licence
+
+Fontovi Anton i Archivo su pod SIL Open Font License (`design/fonts/*-OFL.txt`). Demo podaci i persone su izmišljeni.
