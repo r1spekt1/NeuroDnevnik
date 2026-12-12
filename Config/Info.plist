@@ -2,6 +2,20 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>AnthropicAPIKey</key>
+	<string>$(ANTHROPIC_API_KEY)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>San, puls i koraci pomažu da pronađemo okidače napada. Podaci ostaju na telefonu.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Neuro Dnevnik ne upisuje ništa u Zdravlje. Samo čita san, puls i korake, uz tvoju dozvolu.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Približna lokacija služi samo za vremensku prognozu (pritisak).</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Mikrofon koristimo samo dok držiš dugme, da zabilježimo napad.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Govor pretvaramo u tekst na telefonu, da ne moraš kucati tokom napada.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Anton-Regular.ttf</string>
@@ -14,13 +28,5 @@
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Mikrofon koristimo samo dok držiš dugme, da zabilježimo napad.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Govor pretvaramo u tekst na telefonu, da ne moraš kucati tokom napada.</string>
-	<key>NSHealthShareUsageDescription</key>
-	<string>San, puls i koraci pomažu da pronađemo okidače napada. Podaci ostaju na telefonu.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Približna lokacija služi samo za vremensku prognozu (pritisak).</string>
 </dict>
 </plist>

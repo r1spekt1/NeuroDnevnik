@@ -1,0 +1,5 @@
+// App target settings. The Anthropic key lives in Secrets.xcconfig, which git ignores.
+// Copy Secrets.example.xcconfig to Secrets.xcconfig and paste the key there; without it the
+// app builds as before and cloud extraction stays off.
+ANTHROPIC_API_KEY =
+#include? "Secrets.xcconfig"

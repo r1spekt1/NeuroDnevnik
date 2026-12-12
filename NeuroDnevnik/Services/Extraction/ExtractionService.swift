@@ -1,7 +1,7 @@
 import Foundation
 
-/// Chooses the extractor: Foundation Models when available (8 s timeout), else rules.
-/// The rules always run first, so there is always a result.
+/// Chooses the extractor: Foundation Models when available (8 s timeout), else Claude when the user
+/// turned the cloud fallback on (15 s timeout), else rules. The rules always run first, so there is always a result.
 @MainActor
 final class ExtractionService {
     struct Result {
@@ -10,13 +10,22 @@ final class ExtractionService {
     }
 
     static let timeout: Duration = .seconds(8)
+    static let cloudTimeout: Duration = .seconds(15)
 
     private let rules = RuleBasedExtractor()
     private let model = FoundationModelsExtractor()
 
     func extract(_ text: String, now: Date) async -> Result {
         let ruleDraft = rules.extractSync(text, now: now)
-        guard FoundationModelsExtractor.isAvailable else { return Result(draft: ruleDraft, source: .rules) }
+        guard FoundationModelsExtractor.isAvailable else {
+            guard let cloud = CloudExtraction.extractor else { return Result(draft: ruleDraft, source: .rules) }
+            do {
+                let draft = try await withTimeout(Self.cloudTimeout) { try await cloud.extract(text, now: now) }
+                return Result(draft: Self.merge(cloud: draft, rules: ruleDraft), source: .cloud)
+            } catch {
+                return Result(draft: ruleDraft, source: .rules)
+            }
+        }
         do {
             let model = self.model
             let fm = try await withTimeout(Self.timeout) { try await model.extract(text, now: now) }
@@ -41,6 +50,21 @@ final class ExtractionService {
         d.symptoms = unique(rules.symptoms + fm.symptoms.filter(Vocabulary.symptoms.contains))
         d.triggers = unique(rules.triggers + fm.triggers.filter(Vocabulary.triggers.contains))
         if d.isAttack && d.start == nil { d.start = fm.start }
+        return d
+    }
+
+    /// Claude first: it reads context the rules miss (a cut-off "suma", a misheard "jačina").
+    /// The rules only fill what Claude left empty.
+    nonisolated static func merge(cloud: AttackDraft, rules: AttackDraft) -> AttackDraft {
+        var d = cloud
+        if d.type == nil { d.type = rules.type; d.aura = d.aura || rules.aura }
+        if d.start == nil { d.start = rules.start }
+        if d.intensity == nil { d.intensity = rules.intensity }
+        if d.durationMinutes == nil { d.durationMinutes = rules.durationMinutes }
+        if d.reportedSleepHours == nil { d.reportedSleepHours = rules.reportedSleepHours }
+        d.medications += rules.medications.filter { r in !cloud.medications.contains { $0.name == r.name } }
+        d.symptoms = unique(cloud.symptoms + rules.symptoms)
+        d.triggers = unique(cloud.triggers + rules.triggers)
         return d
     }
 
