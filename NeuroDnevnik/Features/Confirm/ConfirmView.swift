@@ -67,11 +67,9 @@ struct ConfirmView: View {
                     if !transcript.isEmpty {
                         TranscriptCard(text: transcript)
                     }
-                    #if DEBUG
-                    Text("Izdvojeno: \(source.label)")
+                    Text("Izdvojio: \(source.label)")
                         .font(ND.F.body(11, relativeTo: .caption2))
                         .foregroundStyle(ND.C.muted.opacity(0.7))
-                    #endif
                 }
             }
             .scrollIndicators(.hidden)
