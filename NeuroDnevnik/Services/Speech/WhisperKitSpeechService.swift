@@ -20,7 +20,8 @@ final class WhisperKitSpeechService: SpeechService {
     private var engine: AVAudioEngine?
     private let recorded = SampleBuffer()
 
-    /// Loading takes seconds, so a model is loaded once per app run and kept.
+    /// Loading takes seconds to minutes, so a model is loaded once per app run and kept
+    /// (a failed load too: copy the model before launching the app).
     private static var loaded: [String: Task<WhisperKit, Error>] = [:]
 
     /// `model` is a folder name from argmaxinc/whisperkit-coreml, e.g. `openai_whisper-base`.
@@ -35,11 +36,11 @@ final class WhisperKitSpeechService: SpeechService {
         }
     }
 
-    static func modelFolder(_ model: String) -> URL {
+    private static func modelFolder(_ model: String) -> URL {
         URL.documentsDirectory.appending(path: "whisperkit/\(model)")
     }
 
-    nonisolated static func load(folder: URL) async throws -> WhisperKit {
+    nonisolated private static func load(folder: URL) async throws -> WhisperKit {
         guard FileManager.default.fileExists(atPath: folder.appending(path: "tokenizer.json").path) else {
             throw SpeechError.unavailable
         }
@@ -98,7 +99,7 @@ final class WhisperKitSpeechService: SpeechService {
 
     /// 16 kHz mono samples → text. `promptWords` (the Apple recognizer's contextual strings:
     /// medication names first) go in as Whisper's prompt.
-    nonisolated static func transcribe(_ samples: [Float], with kit: WhisperKit, promptWords: [String]) async -> String {
+    nonisolated private static func transcribe(_ samples: [Float], with kit: WhisperKit, promptWords: [String]) async -> String {
         guard !samples.isEmpty else { return "" }
         var options = DecodingOptions(task: .transcribe, language: "hr", temperatureFallbackCount: 3,
                                       usePrefillPrompt: true, detectLanguage: false,
@@ -110,9 +111,9 @@ final class WhisperKitSpeechService: SpeechService {
         return results.map(\.text).joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Whole words that fit Whisper's prompt (223 tokens). WhisperKit would keep the end of a
-    /// longer prompt and drop the medication names at its start.
-    nonisolated static func promptTokens(_ words: [String], tokenizer: WhisperTokenizer) -> [Int] {
+    /// Whole words that fit WhisperKit's prompt limit (111 tokens). WhisperKit would keep the end
+    /// of a longer prompt and drop the medication names at its start.
+    nonisolated private static func promptTokens(_ words: [String], tokenizer: WhisperTokenizer) -> [Int] {
         let limit = Constants.maxTokenContext / 2 - 1
         var tokens: [Int] = []
         for word in words {
