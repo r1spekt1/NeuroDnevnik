@@ -30,13 +30,18 @@ struct ReportData {
 
     var meanIntensityText: String { insights.meanIntensity.map(Fmt.decimal) ?? "—" }
     var meanDurationText: String { insights.meanDurationHours.map { Fmt.hours($0) + " h" } ?? "—" }
-    var triggersText: String { insights.topTriggers.isEmpty ? "—" : insights.topTriggers.joined(separator: ", ") }
+    /// Factors present with the attacks, most frequent first: the "Uz napad" chart and the QR summary.
+    var topFactors: ArraySlice<InsightsEngine.FactorCount> { insights.factorCounts.prefix(Self.maxBars) }
+    /// Bar panels show at most this many rows, so the A4 page keeps its height.
+    static let maxBars = 4
 
     /// Short plain-text summary for the QR code (not the PDF itself).
     var summary: String {
         var lines = ["Neuro Dnevnik · \(patient) · \(periodText)",
                      "Napada: \(insights.attackCount); prosj. intenzitet \(meanIntensityText)/10; prosj. trajanje \(meanDurationText)"]
-        lines.append("Česti okidači: \(triggersText)")
+        if !topFactors.isEmpty {
+            lines.append("Uz napad: " + topFactors.map { "\($0.name) \($0.count)/\(insights.attackCount)" }.joined(separator: ", "))
+        }
         if let m = insights.medication {
             lines.append("\(Fmt.sentence(m.name)): \(m.taken)× (pomogao \(m.helped)×)")
         }
@@ -44,9 +49,6 @@ struct ReportData {
             var line = "Profilaksa: \(p)"
             if let i = insights.intensity { line += "; intenzitet \(Fmt.decimal(i.before)) → \(Fmt.decimal(i.after))" }
             lines.append(line)
-        }
-        if insights.hasEnoughData {
-            lines.append("San < 6 h prije \(insights.sleep.afterShortNight)/\(insights.sleep.total) napada; pad pritiska \(insights.pressure.onDropDays)/\(insights.pressure.total)")
         }
         lines.append("Zapažanja iz dnevnika, nisu dijagnoza.")
         return lines.joined(separator: "\n")

@@ -62,4 +62,6 @@ For the chosen period (1/3/6 months), as charts with little text (the same `Repo
 - one line: prophylaxis name and start, intensity before → after;
 - PDF only: the table of the last 10 attacks (older ones are counted), so the page with its disclaimer always fits on one A4 sheet.
 
-The QR code stays a short text summary (a PDF of ~30 KB does not fit in a QR code); it includes the top triggers (most frequent of reported triggers + "malo sna" / "pad pritiska" if the corresponding card is shown).
+The QR code stays a short text summary (a PDF of ~30 KB does not fit in a QR code). Its „Uz napad“ line uses the same `ReportData.topFactors` as the chart, so both always name the same factors with the same counts.
+
+The report (preview and PDF) uses the system font (SF Pro, `ND.F.paper`) instead of Archivo/Anton: it is a printed document for the doctor, so it favors plain legibility over the app's display style.

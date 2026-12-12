@@ -65,7 +65,6 @@ final class InsightsEngineTests: XCTestCase {
         XCTAssertEqual(Fmt.decimal(try XCTUnwrap(result.meanIntensity)), "6,1")
         XCTAssertEqual(try XCTUnwrap(result.meanDurationHours), 4.5, accuracy: 0.001)
         XCTAssertEqual(result.weekly.map(\.count), [1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 2, 4])
-        XCTAssertEqual(result.topTriggers, ["malo sna", "pad pritiska"])
     }
 
     func testNovemberStats() throws {
@@ -157,7 +156,7 @@ final class InsightsEngineTests: XCTestCase {
         let summary = ReportService.makeData(attacks: attacks, contexts: days, plans: plans,
                                              patient: "Ana P.", months: 3, today: AppState.demoStart).summary
         XCTAssertTrue(summary.contains("Napada: 14; prosj. intenzitet 6,1/10; prosj. trajanje 4,5 h"))
-        XCTAssertTrue(summary.contains("Česti okidači: malo sna, pad pritiska"))
+        XCTAssertTrue(summary.contains("Uz napad: malo sna 11/14, pad pritiska 6/14"))
         XCTAssertTrue(summary.hasSuffix("Zapažanja iz dnevnika, nisu dijagnoza."))
     }
 

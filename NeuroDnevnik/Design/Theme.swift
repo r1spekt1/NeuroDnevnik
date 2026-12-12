@@ -46,10 +46,9 @@ enum ND {
             let name = weight == .bold ? bold : (weight == .semibold ? semibold : regular)
             return .custom(name, size: size, relativeTo: style)
         }
-        /// Fixed-size Archivo, for paper/PDF content that must not scale.
-        static func fixed(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-            let name = weight == .bold ? bold : (weight == .semibold ? semibold : regular)
-            return .custom(name, fixedSize: size)
+        /// Report paper and PDF: the system font (SF Pro) at a fixed size, plain and easy to read in print.
+        static func paper(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+            .system(size: size, weight: weight)
         }
     }
 

@@ -122,7 +122,6 @@ nonisolated enum InsightsEngine {
         let meanIntensity: Double?
         let meanDurationHours: Double?
         let weekly: [WeekBucket]
-        let topTriggers: [String]
         /// Counts by `DayPart.rawValue`.
         let dayParts: [Int]
         /// Counts Monday … Sunday.
@@ -197,7 +196,6 @@ nonisolated enum InsightsEngine {
                       meanIntensity: mean(attacks.compactMap(\.intensity)),
                       meanDurationHours: mean(attacks.compactMap(\.durationMinutes).map { Double($0) / 60 }),
                       weekly: weekly(attacks, from: from, to: to),
-                      topTriggers: topTriggers(attacks, sleepShown: sleep.isShown, pressureShown: pressure.isShown),
                       dayParts: counts(attacks, buckets: DayPart.allCases.count, slot: dayPart),
                       weekdays: counts(attacks, buckets: 7, slot: weekday),
                       durationByType: durationByType(attacks),
@@ -244,7 +242,7 @@ nonisolated enum InsightsEngine {
     }
 
     /// "malo sna" / "pad pritiska" from the day's data plus the reported triggers;
-    /// a reported "promjena vremena" counts as "pad pritiska" (same factor, as in `topTriggers`).
+    /// a reported "promjena vremena" counts as "pad pritiska" (the same weather factor).
     static func factors(reported: [String], shortSleep: Bool, pressureDrop: Bool) -> Set<String> {
         var out = Set(reported.map { $0 == "promjena vremena" ? "pad pritiska" : $0 })
         if shortSleep { out.insert("malo sna") }
@@ -281,20 +279,6 @@ nonisolated enum InsightsEngine {
         }
         if let first = buckets.first, first.start < from, first.count == 0 { buckets.removeFirst() }
         return buckets
-    }
-
-    /// "malo sna" / "pad pritiska" when their card is shown, then the most reported triggers.
-    static func topTriggers(_ attacks: [AttackRecord], sleepShown: Bool, pressureShown: Bool, limit: Int = 2) -> [String] {
-        var out: [String] = []
-        if sleepShown { out.append("malo sna") }
-        if pressureShown { out.append("pad pritiska") }
-        let covered: Set<String> = ["malo sna", pressureShown ? "promjena vremena" : ""]
-        let reported = Dictionary(grouping: attacks.flatMap(\.triggers), by: { $0 })
-            .filter { !covered.contains($0.key) }
-            .sorted { $0.value.count > $1.value.count || ($0.value.count == $1.value.count && $0.key < $1.key) }
-            .map(\.key)
-        out.append(contentsOf: reported.filter { !out.contains($0) })
-        return Array(out.prefix(limit))
     }
 
     static func mean(_ xs: [Int]) -> Double? { xs.isEmpty ? nil : Double(xs.reduce(0, +)) / Double(xs.count) }
