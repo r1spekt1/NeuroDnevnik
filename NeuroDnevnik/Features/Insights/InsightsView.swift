@@ -11,13 +11,23 @@ struct InsightsView: View {
     enum Filter: String, CaseIterable { case all = "Sve", sleep = "San", weather = "Vrijeme", therapy = "Terapija" }
     @State private var filter: Filter = .all
 
+    private var prophylaxis: TherapyPlan? { plans.first { $0.isProphylaxis } }
+
     private var result: InsightsEngine.Result {
         let w = InsightsEngine.window(months: 3, today: app.now)
         return InsightsEngine.compute(attacks: InsightsEngine.records(attacks), days: InsightsEngine.records(contexts),
-                                      from: w.from, to: w.to,
-                                      prophylaxisSince: plans.first { $0.isProphylaxis }?.since,
+                                      from: w.from, to: w.to, prophylaxisSince: prophylaxis?.since,
                                       isAcute: InsightsEngine.isAcute)
     }
+
+    /// The month trend looks further back (6 months) than the other cards.
+    private var trend: [InsightsEngine.MonthBucket] {
+        let w = InsightsEngine.window(months: 6, today: app.now)
+        return InsightsEngine.monthly(InsightsEngine.records(attacks), from: w.from, to: w.to,
+                                      prophylaxisSince: prophylaxis?.since)
+    }
+
+    private func shows(_ filters: Filter...) -> Bool { filter == .all || filters.contains(filter) }
 
     var body: some View {
         let r = result
@@ -47,11 +57,11 @@ struct InsightsView: View {
 
     @ViewBuilder
     private func cards(_ r: InsightsEngine.Result) -> some View {
-        if (filter == .all || filter == .sleep) && r.sleep.isShown {
+        if shows(.sleep) && r.sleep.isShown {
             sleepCard(r.sleep)
         }
-        let showPressure = (filter == .all || filter == .weather) && r.pressure.isShown
-        let showMed = (filter == .all || filter == .therapy) && r.medication != nil
+        let showPressure = shows(.weather) && r.pressure.isShown
+        let showMed = shows(.therapy) && r.medication != nil
         if showPressure || showMed {
             HStack(spacing: 10) {
                 if showPressure {
@@ -64,7 +74,7 @@ struct InsightsView: View {
                 }
             }
         }
-        if (filter == .all || filter == .therapy), let i = r.intensity {
+        if shows(.therapy), let i = r.intensity {
             VStack(alignment: .leading, spacing: 6) {
                 Text("INTENZITET")
                     .font(ND.F.body(11, .bold, relativeTo: .caption2)).tracking(0.8).opacity(0.85)
@@ -77,6 +87,92 @@ struct InsightsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: ND.R.card).fill(ND.C.ice))
             .accessibilityElement(children: .combine)
+        }
+        deeperCards(r)
+    }
+
+    @ViewBuilder
+    private func deeperCards(_ r: InsightsEngine.Result) -> some View {
+        let trend = trend
+        if shows(.therapy), trend.count > 1 {
+            card("PO MJESECIMA", fill: ND.C.cobalt,
+                 key: prophylaxis.map { "Puna boja: uz \($0.name)." }) {
+                Columns(columns: trend.enumerated().map { i, m in
+                    .init(id: i, label: Fmt.monthShort(m.start),
+                          value: m.count, note: m.meanIntensity.map(Fmt.decimal) ?? "—",
+                          solid: prophylaxis == nil || m.onProphylaxis)
+                })
+            }
+        }
+        if shows(.therapy), r.medications.count > 1 {
+            card("LIJEKOVI", fill: ND.C.lilac, key: "Koliko puta je lijek pomogao.") {
+                VStack(spacing: 8) {
+                    ForEach(r.medications, id: \.name) { m in
+                        row(Fmt.sentence(m.name), "\(m.helped) od \(m.taken)")
+                    }
+                }
+            }
+        }
+        if shows(.weather), let peak = InsightsEngine.Peak(r.dayParts) {
+            card("DOBA DANA", number: "\(peak.count) od \(r.attackCount)", fill: ND.C.jade,
+                 key: "napada počinje \(InsightsEngine.DayPart(rawValue: peak.index)!.when)") {
+                Columns(columns: InsightsEngine.DayPart.allCases.map {
+                    .init(id: $0.rawValue, label: $0.title, value: r.dayParts[$0.rawValue])
+                })
+            }
+        }
+        if shows(.weather), let peak = InsightsEngine.Peak(r.weekdays) {
+            card("DAN U SEDMICI", number: "\(peak.count) od \(r.attackCount)", fill: ND.C.ice, light: true,
+                 key: "napada počinje u \(Fmt.weekdaysAccusative[peak.index])") {
+                Columns(columns: r.weekdays.enumerated().map { i, n in
+                    .init(id: i, label: Fmt.weekdaysLetter[i], value: n)
+                }, color: ND.C.cobalt)
+            }
+        }
+        if shows(.sleep, .weather), let p = r.triggerPair {
+            card("ZAJEDNO", number: "\(p.count) od \(r.attackCount)", fill: ND.C.cobalt,
+                 key: "napada uz \(p.first) i \(p.second) istog dana") { EmptyView() }
+        }
+        if filter == .all, r.durationByType.count > 1 {
+            card("TRAJANJE", fill: ND.C.jade) {
+                VStack(spacing: 8) {
+                    ForEach(r.durationByType, id: \.type) { d in
+                        row("\(d.type.title) (\(d.count))", Fmt.hours(d.meanHours) + " h")
+                    }
+                }
+            }
+        }
+    }
+
+    /// Full-width insight card: label, optional big number, one-line key, then the content.
+    private func card<Content: View>(_ label: String, number: String? = nil, fill: Color, light: Bool = false,
+                                     key: String? = nil, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(label).font(ND.F.body(11, .bold, relativeTo: .caption2)).tracking(0.8).opacity(0.85)
+            if let number {
+                Text(number).font(ND.F.display(40)).padding(.top, 8)
+            }
+            if let key {
+                Text(key)
+                    .font(ND.F.body(15))
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+            }
+            content().padding(.top, 14)
+        }
+        .foregroundStyle(light ? ND.C.graphite : .white)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: ND.R.card).fill(fill))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func row(_ name: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(name).font(ND.F.body(15, .semibold))
+            Spacer()
+            Text(value).font(ND.F.display(24))
         }
     }
 
@@ -109,6 +205,40 @@ struct InsightsView: View {
                 .fill(solid ? Color.white : Color.white.opacity(0.4))
                 .frame(width: max(12, 200 * CGFloat(value) / CGFloat(max(total, 1))), height: 12)
             Text("\(value)").font(ND.F.body(12, .bold, relativeTo: .caption))
+        }
+    }
+}
+
+/// Small column chart: count above each column, label (and an optional note) below.
+private struct Columns: View {
+    struct Column: Identifiable {
+        let id: Int
+        let label: String
+        let value: Int
+        var note: String? = nil
+        var solid = true
+    }
+
+    let columns: [Column]
+    var color: Color = .white
+    private let maxHeight: CGFloat = 64
+
+    var body: some View {
+        let top = CGFloat(max(columns.map(\.value).max() ?? 0, 1))
+        HStack(alignment: .bottom, spacing: 6) {
+            ForEach(columns) { c in
+                VStack(spacing: 4) {
+                    Text("\(c.value)").font(ND.F.body(12, .bold, relativeTo: .caption))
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(color.opacity(c.solid ? 1 : 0.4))
+                        .frame(height: max(3, maxHeight * CGFloat(c.value) / top))
+                    Text(c.label).font(ND.F.body(12, relativeTo: .caption)).lineLimit(1).minimumScaleFactor(0.8)
+                    if let note = c.note {
+                        Text(note).font(ND.F.body(11, relativeTo: .caption2)).opacity(0.85)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
         }
     }
 }
