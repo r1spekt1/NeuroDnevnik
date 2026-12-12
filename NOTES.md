@@ -51,6 +51,8 @@ Svi brojevi se računaju iz podataka i slažu se sa `expected_stats`:
 - **Boje:** samo paleta iz `design/Theme.swift`; dodate su dvije nijanse koje postoje u `mockups.html` (`#E6ECF0` linije i `#2D3E4E` tekst na papiru izvještaja).
 - **Govor:** Apple Speech sa `hr-HR` (srpski/crnogorski ne postoje). „Bez interneta“ se prikazuje samo kad je prepoznavanje na uređaju.
 
+- **Izdvajanje u oblaku (Claude), samo na zahtjev korisnika.** Uređaj bez Apple Intelligence (iPhone 14) inače ima samo pravila. U Podešavanjima › Oblak korisnik može uključiti Claude (`claude-opus-5-5`, effort `low`, JSON schema) i upisati svoj Anthropic API ključ (Keychain). Šalje se samo tekst zapisa i trenutno vrijeme. Claude je prvi, pravila popunjavaju samo prazna polja; greška, odbijanje ili > 15 s → pravila. Podrazumijevano isključeno, pa demo radi i bez interneta. Nije isprobano sa pravim ključem na Macu (nema ključa); dugme „Provjeri“ u Podešavanjima šalje jednu rečenicu i javlja rezultat.
+
 ## Govor u tekst (izmjereno na iPhoneu 14, iOS 27.2.1)
 
 - Koristi se Apple Speech (`SFSpeechRecognizer`, `hr-HR`) sa djelimičnim rezultatima; na iPhoneu 14 radi **na uređaju** (bez interneta). Srpski, bosanski i crnogorski ne postoje ni u jednom Apple API-ju za govor; najbliži je hrvatski.

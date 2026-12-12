@@ -7,6 +7,10 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var context
     @Query private var plans: [TherapyPlan]
     @AppStorage("therapyReminder") private var therapyReminder = false
+    @AppStorage(CloudExtraction.enabledKey) private var cloudExtraction = false
+    @State private var apiKeyInput = ""
+    @State private var hasAPIKey = CloudExtraction.apiKey != nil
+    @State private var checkingCloud = false
 
     @State private var confirmDemo = false
     @State private var confirmDelete = false
@@ -75,9 +79,40 @@ struct SettingsView: View {
                     }
                 }
 
+                section("Oblak") {
+                    WhiteCard(vertical: 10) {
+                        Toggle(isOn: $cloudExtraction) {
+                            Text("Claude kad nema AI na telefonu").font(ND.F.body(16, .semibold))
+                        }
+                        .tint(ND.C.cobalt)
+                        .padding(.vertical, 12)
+                        if cloudExtraction {
+                            Rectangle().fill(ND.C.cardLine).frame(height: 1)
+                            SecureField(hasAPIKey ? "Ključ sačuvan · zamijeni" : "Anthropic API ključ", text: $apiKeyInput)
+                                .font(ND.F.body(16))
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .submitLabel(.done)
+                                .onSubmit(saveAPIKey)
+                                .padding(.vertical, 14)
+                            if hasAPIKey {
+                                Rectangle().fill(ND.C.cardLine).frame(height: 1)
+                                actionRow(checkingCloud ? "Provjeravam…" : "Provjeri Claude") {
+                                    Task { await checkCloud() }
+                                }
+                                .disabled(checkingCloud)
+                            }
+                            Rectangle().fill(ND.C.cardLine).frame(height: 1)
+                            Text("Šalje se samo tekst zapisa. Ključ ostaje u Keychainu.")
+                                .font(ND.F.body(14))
+                                .padding(.vertical, 12)
+                        }
+                    }
+                }
+
                 section("O aplikaciji") {
                     WhiteCard(vertical: 14) {
-                        Text("Svi podaci ostaju na telefonu.")
+                        Text(cloudExtraction ? "Podaci ostaju na telefonu, osim teksta za Claude." : "Svi podaci ostaju na telefonu.")
                             .font(ND.F.body(16, .semibold))
                         Text("Zapažanja iz dnevnika, nisu dijagnoza. Napad duži od 5 minuta: pozovi 124.")
                             .font(ND.F.body(15)).padding(.top, 6)
@@ -150,6 +185,28 @@ struct SettingsView: View {
     }
 
     // MARK: Actions
+
+    private func saveAPIKey() {
+        CloudExtraction.setAPIKey(apiKeyInput)
+        apiKeyInput = ""
+        hasAPIKey = CloudExtraction.apiKey != nil
+        app.showToast(hasAPIKey ? "Ključ sačuvan" : "Ključ obrisan")
+    }
+
+    /// One real request with a short sentence, so the key can be checked before the demo.
+    private func checkCloud() async {
+        guard let key = CloudExtraction.apiKey else { return }
+        checkingCloud = true
+        defer { checkingCloud = false }
+        do {
+            let d = try await ClaudeExtractor(apiKey: key).extract("Migrena od jutros, jačina šest.", now: app.now)
+            app.showToast(d.intensity == 6 ? "Claude radi" : "Claude odgovara, ali drugačije")
+        } catch ClaudeExtractor.Failure.http(let code) {
+            app.showToast(code == 401 ? "Ključ nije ispravan" : "Greška \(code)")
+        } catch {
+            app.showToast("Nema veze sa Claude-om")
+        }
+    }
 
     private func loadDemo() {
         try? DemoSeeder.load(into: context, appState: app)

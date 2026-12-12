@@ -32,12 +32,14 @@ nonisolated protocol Extractor: Sendable {
 
 nonisolated enum ExtractorSource: String, Sendable {
     case foundationModels = "foundation-models"
+    case cloud = "claude"
     case rules
     case manual
 
     var label: String {
         switch self {
         case .foundationModels: "AI na telefonu"
+        case .cloud: "Claude (oblak)"
         case .rules: "pravila"
         case .manual: "ručni unos"
         }
