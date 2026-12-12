@@ -38,8 +38,7 @@ struct ReportData {
         var out: [(String, String)] = []
         if r.monthly.count > 1 {
             out.append(("Po mjesecu (intenzitet)", r.monthly.map { m in
-                let month = Fmt.monthsShort[AppCalendar.calendar.component(.month, from: m.start) - 1]
-                return "\(month) \(m.count)" + (m.meanIntensity.map { " (\(Fmt.decimal($0)))" } ?? "")
+                "\(Fmt.monthShort(m.start)) \(m.count)" + (m.meanIntensity.map { " (\(Fmt.decimal($0)))" } ?? "")
             }.joined(separator: " · ")))
         }
         if InsightsEngine.Peak(r.dayParts) != nil {
@@ -47,6 +46,7 @@ struct ReportData {
                 .map { "\($0.title) \(r.dayParts[$0.rawValue])" }.joined(separator: " · ")))
         }
         if let peak = InsightsEngine.Peak(r.weekdays) {
+            // `weekdays` counts start on Monday, `Fmt.weekdays` on Sunday.
             out.append(("Najčešći dan", "\(Fmt.weekdays[(peak.index + 1) % 7]) (\(peak.count) od \(r.attackCount))"))
         }
         if !r.medications.isEmpty {

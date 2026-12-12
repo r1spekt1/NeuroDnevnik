@@ -20,6 +20,8 @@ nonisolated enum Fmt {
     static var cal: Calendar { AppCalendar.calendar }
 
     static func month(_ d: Date) -> String { months[cal.component(.month, from: d) - 1] }
+    /// "nov"
+    static func monthShort(_ d: Date) -> String { monthsShort[cal.component(.month, from: d) - 1] }
     static func monthLocative(_ d: Date) -> String { monthsLocative[cal.component(.month, from: d) - 1] }
 
     /// "15. novembar"

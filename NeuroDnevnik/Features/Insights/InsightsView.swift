@@ -102,7 +102,7 @@ struct InsightsView: View {
                  key: prophylaxis.map { "Napadi i prosječan intenzitet po mjesecu. Puna boja: uz \($0.name)." }
                     ?? "Napadi i prosječan intenzitet po mjesecu.") {
                 Columns(columns: trend.enumerated().map { i, m in
-                    .init(id: i, label: Fmt.monthsShort[AppCalendar.calendar.component(.month, from: m.start) - 1],
+                    .init(id: i, label: Fmt.monthShort(m.start),
                           value: m.count, note: m.meanIntensity.map(Fmt.decimal) ?? "—",
                           solid: prophylaxis == nil || m.onProphylaxis)
                 })
