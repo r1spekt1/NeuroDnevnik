@@ -1,0 +1,29 @@
+{
+  "_about": "Offline medication dictionary for extraction (LLM prompt context + rule-based fallback). INN names in Montenegrin spelling, with common spoken forms and brand-style aliases people use in Montenegro/region. Match case-insensitively, diacritics-insensitively, and allow inflected forms (e.g. 'sumatriptan', 'sumatriptana', 'sumatriptanom'). Source for the real list: CInMED register of medicines (cinmed.me). This file is a small starter list for the MVP, not a medical reference.",
+  "medications": [
+    {"inn": "sumatriptan", "class": "triptan", "role": "acute", "aliases": ["sumatriptan", "imigran", "triptan"], "default_dose": "50 mg"},
+    {"inn": "rizatriptan", "class": "triptan", "role": "acute", "aliases": ["rizatriptan", "maxalt"], "default_dose": "10 mg"},
+    {"inn": "zolmitriptan", "class": "triptan", "role": "acute", "aliases": ["zolmitriptan", "zomig"], "default_dose": "2,5 mg"},
+    {"inn": "eletriptan", "class": "triptan", "role": "acute", "aliases": ["eletriptan", "relpax"], "default_dose": "40 mg"},
+    {"inn": "ibuprofen", "class": "NSAID", "role": "acute", "aliases": ["ibuprofen", "brufen", "nurofen", "ibu"], "default_dose": "400 mg"},
+    {"inn": "naproksen", "class": "NSAID", "role": "acute", "aliases": ["naproksen", "naproxen", "nalgesin"], "default_dose": "550 mg"},
+    {"inn": "diklofenak", "class": "NSAID", "role": "acute", "aliases": ["diklofenak", "diclofenac", "voltaren"], "default_dose": "50 mg"},
+    {"inn": "paracetamol", "class": "analgesic", "role": "acute", "aliases": ["paracetamol", "panadol", "febricet"], "default_dose": "500 mg"},
+    {"inn": "acetilsalicilna kiselina", "class": "NSAID", "role": "acute", "aliases": ["aspirin", "andol", "acetilsalicilna"], "default_dose": "500 mg"},
+    {"inn": "kofein + analgetik", "class": "combination", "role": "acute", "aliases": ["kafetin", "caffetin"], "default_dose": "1 tableta"},
+    {"inn": "metoklopramid", "class": "antiemetic", "role": "acute", "aliases": ["metoklopramid", "reglan", "klometol"], "default_dose": "10 mg"},
+    {"inn": "propranolol", "class": "beta blocker", "role": "prophylaxis", "aliases": ["propranolol", "inderal"], "default_dose": "40 mg"},
+    {"inn": "topiramat", "class": "antiepileptic", "role": "prophylaxis", "aliases": ["topiramat", "topamax"], "default_dose": "50 mg"},
+    {"inn": "amitriptilin", "class": "antidepressant", "role": "prophylaxis", "aliases": ["amitriptilin", "amyzol"], "default_dose": "25 mg"},
+    {"inn": "flunarizin", "class": "calcium channel blocker", "role": "prophylaxis", "aliases": ["flunarizin", "sibelium"], "default_dose": "5 mg"},
+    {"inn": "valproat", "class": "antiepileptic", "role": "antiepileptic", "aliases": ["valproat", "depakine", "valprolin"], "default_dose": "500 mg"},
+    {"inn": "lamotrigin", "class": "antiepileptic", "role": "antiepileptic", "aliases": ["lamotrigin", "lamictal"], "default_dose": "100 mg"},
+    {"inn": "levetiracetam", "class": "antiepileptic", "role": "antiepileptic", "aliases": ["levetiracetam", "keppra"], "default_dose": "500 mg"},
+    {"inn": "karbamazepin", "class": "antiepileptic", "role": "antiepileptic", "aliases": ["karbamazepin", "tegretol"], "default_dose": "200 mg"},
+    {"inn": "okskarbazepin", "class": "antiepileptic", "role": "antiepileptic", "aliases": ["okskarbazepin", "trileptal"], "default_dose": "300 mg"},
+    {"inn": "lakozamid", "class": "antiepileptic", "role": "antiepileptic", "aliases": ["lakozamid", "vimpat"], "default_dose": "100 mg"},
+    {"inn": "diazepam", "class": "benzodiazepine", "role": "rescue", "aliases": ["diazepam", "bensedin", "apaurin"], "default_dose": "10 mg"},
+    {"inn": "klonazepam", "class": "benzodiazepine", "role": "rescue", "aliases": ["klonazepam", "rivotril"], "default_dose": "0,5 mg"},
+    {"inn": "midazolam", "class": "benzodiazepine", "role": "rescue", "aliases": ["midazolam", "buccolam"], "default_dose": "10 mg"}
+  ]
+}

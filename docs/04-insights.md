@@ -1,0 +1,45 @@
+# 04 — Insights (statistics, not AI)
+
+Insights are computed with simple, checkable statistics so the numbers the doctor sees can be verified. AI is used only for extraction.
+
+## Inputs
+
+For each attack `a` on day `d`:
+
+- `sleepBefore(a)` = `DailyContext(d).sleepHours` (the night before day `d`).
+- `pressureDrop(a)` = `DailyContext(d).pressureChange24hHpa < -5`.
+- `hrBefore(a)` = mean resting HR of `d` (seed) or HR samples in the 6 h before `a.start` (HealthKit).
+- Medication effect from `MedicationIntake.effect`.
+
+## Rules
+
+- Window = the selected period (default: last 3 months up to `today`).
+- Show insights only if the window has **≥ 8 attacks**. Otherwise one card: „Za uvide treba najmanje 8 zapisa. Do sada: N.“
+- Every card shows a count "X od Y" plus a one-line explanation. No percentages without counts.
+
+## Cards (order and copy as in the mockup)
+
+1. **SAN** (jade, large): `X = #attacks with sleepBefore < 6 h`, `Y = #attacks` → „X od Y napada nakon noći kraće od 6 sati“. Bars: `< 6 h` = X, `6 h i više` = Y − X. Show only if X/Y ≥ 0.5 **and** the attack rate after short nights is at least 2× the rate after normal nights:
+   - `rateShort = X / #days with sleep < 6 h`, `rateNormal = (Y − X) / #days with sleep ≥ 6 h`.
+   - Optional sub-line in small text: „Napad nakon kratke noći u {rateShort}% dana, inače {rateNormal}%.“
+2. **PRITISAK** (cobalt): `X = #attacks with pressureDrop`, „X od Y — u danima pada pritiska“. Show if X ≥ 3.
+3. **TERAPIJA** (lilac): for the most used acute medication: `helped = effect in (full, partial)`, „{helped} od {taken} — puta pomogao {name}“.
+4. **INTENZITET** (ice): if a prophylaxis plan exists with `since` inside the window: mean intensity before vs from `since`, „Prosjek pao sa {before} na {after} od početka profilakse“ (or „porastao“). Format with a decimal comma, one decimal.
+
+On the seed data the engine must output exactly: SAN 11 od 14, PRITISAK 6 od 14, TERAPIJA 9 od 12 (sumatriptan), INTENZITET 6,8 → 5,8. Write these as unit tests against `expected_stats` in `demo_seed.json`.
+
+## Calendar colors
+
+- blaga (mild): intensity 1–4 → `#2F4A63`
+- srednja (moderate): 5–7 → cobalt `#1A5FA8`
+- jaka (severe): 8–10 → ice `#C3DCEF` with graphite text
+- unknown intensity → outline ring only (1.5 pt, muted)
+- Multiple attacks on a day → use the max intensity.
+
+## Month stats (calendar)
+
+- „{n} napada u {month}“ and „prosječan intenzitet“ = mean of non-nil intensities (one decimal, comma).
+
+## Report numbers
+
+For the chosen period (1/3/6 months): attack count, mean intensity, count of the acute medication, weekly counts (Mon–Sun buckets, Swift Charts bars), prophylaxis name, top triggers (most frequent of reported triggers + "malo sna" / "pad pritiska" if the corresponding card is shown), mean duration in hours (one decimal) over attacks with known duration.
