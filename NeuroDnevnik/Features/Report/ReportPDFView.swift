@@ -1,51 +1,123 @@
 import SwiftUI
 import Charts
 
-/// The report "paper": used as the in-app preview (compact) and as the A4 PDF page.
+/// The report "paper": used as the in-app preview (compact, one column) and as the A4 PDF page (two columns).
 struct ReportPaper: View {
     let data: ReportData
     var compact = true
 
+    private var r: InsightsEngine.Result { data.insights }
+    /// Bar panels show at most this many rows, so the A4 page keeps its height.
+    private let maxBars = 4
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: compact ? 18 : 14) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Neuro Dnevnik · izvještaj").font(ND.F.fixed(15, .bold))
                 Text("\(data.patient) · \(data.periodText)").font(ND.F.fixed(11)).foregroundStyle(ND.C.cardMuted)
             }
             HStack(spacing: 8) {
-                stat("\(data.insights.attackCount)", "napada")
-                stat(data.meanIntensityText, "prosj. intenzitet")
-                if let m = data.insights.medication {
-                    stat("\(m.taken)×", m.name)
-                } else {
-                    stat("—", "akutni lijek")
+                stat("\(r.attackCount)", "napada")
+                stat(data.meanIntensityText, "intenzitet")
+                stat(data.meanDurationText, "trajanje")
+                stat(r.medication.map { "\($0.taken)×" } ?? "—", r.medication?.name ?? "akutni lijek")
+            }
+            section("Napadi po sedmici") {
+                WeeklyChart(weeks: r.weekly).frame(height: compact ? 100 : 80)
+            }
+            if compact {
+                months
+                factors
+                dayParts
+                weekdays
+                medications
+                durations
+            } else {
+                Grid(alignment: .topLeading, horizontalSpacing: 28, verticalSpacing: 14) {
+                    GridRow { months; factors }
+                    GridRow { dayParts; weekdays }
+                    GridRow { medications; durations }
                 }
             }
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Napadi po sedmici").font(ND.F.fixed(11)).foregroundStyle(ND.C.cardMuted)
-                WeeklyChart(weeks: data.insights.weekly)
-                    .frame(height: compact ? 110 : 90)
-            }
-            VStack(spacing: 0) {
-                row("Profilaksa", data.prophylaxis.map { compact ? ($0.split(separator: " ").first.map(String.init) ?? $0) : $0 } ?? "—")
-                row("Česti okidači", data.triggersText)
-                row("Prosječno trajanje", data.meanDurationText)
-                if !compact, let i = data.insights.intensity {
-                    row("Intenzitet prije / od profilakse", "\(Fmt.decimal(i.before)) → \(Fmt.decimal(i.after))")
-                }
-                if !compact, data.insights.hasEnoughData {
-                    row("Napadi nakon noći < 6 h", "\(data.insights.sleep.afterShortNight) od \(data.insights.sleep.total)")
-                    row("Napadi u danima pada pritiska > 5 hPa", "\(data.insights.pressure.onDropDays) od \(data.insights.pressure.total)")
-                }
-                ForEach(data.patternRows, id: \.key) { row($0.key, $0.value) }
+            if let p = data.prophylaxis {
+                Text(prophylaxisText(p)).font(ND.F.fixed(10)).foregroundStyle(ND.C.paperText)
             }
         }
         .foregroundStyle(ND.C.graphite)
     }
 
+    // MARK: Panels
+
+    private var months: some View {
+        section("Napadi i intenzitet po mjesecu") {
+            ColumnChart(columns: r.monthly.enumerated().map { i, m in
+                .init(id: i, label: Fmt.monthShort(m.start), value: m.count,
+                      note: m.meanIntensity.map(Fmt.decimal) ?? "—", solid: data.prophylaxis == nil || m.onProphylaxis)
+            }, color: ND.C.cobalt, fixed: true, maxHeight: compact ? 50 : 40)
+        }
+    }
+
+    private var factors: some View {
+        section("Uz napad") {
+            ForEach(r.factorCounts.prefix(maxBars), id: \.name) { f in
+                bar(f.name, Double(f.count) / Double(max(r.attackCount, 1)), "\(f.count)/\(r.attackCount)")
+            }
+        }
+    }
+
+    private var dayParts: some View {
+        section("Početak napada") {
+            ColumnChart(columns: InsightsEngine.DayPart.allCases.map {
+                .init(id: $0.rawValue, label: $0.title, value: r.dayParts[$0.rawValue])
+            }, color: ND.C.cobalt, fixed: true, maxHeight: compact ? 40 : 30)
+        }
+    }
+
+    private var weekdays: some View {
+        section("Dan u sedmici") {
+            ColumnChart(columns: r.weekdays.enumerated().map { i, n in
+                .init(id: i, label: Fmt.weekdaysLetter[i], value: n)
+            }, color: ND.C.cobalt, fixed: true, maxHeight: compact ? 40 : 30)
+        }
+    }
+
+    private var medications: some View {
+        section("Lijek pomogao") {
+            ForEach(r.medications.prefix(maxBars), id: \.name) { m in
+                bar(m.name, Double(m.helped) / Double(m.taken), "\(m.helped)/\(m.taken)")
+            }
+        }
+    }
+
+    private var durations: some View {
+        let longest = r.durationByType.map(\.meanHours).max() ?? 1
+        return section("Trajanje po tipu") {
+            ForEach(r.durationByType.prefix(maxBars), id: \.type) { d in
+                bar(d.type.title, d.meanHours / longest, Fmt.hours(d.meanHours) + " h")
+            }
+        }
+    }
+
+    private func prophylaxisText(_ name: String) -> String {
+        var parts = ["Profilaksa: \(name)" + (data.prophylaxisSince.map { " od \(Fmt.numericDate($0))" } ?? "")]
+        if let i = r.intensity { parts.append("intenzitet \(Fmt.decimal(i.before)) → \(Fmt.decimal(i.after))") }
+        if r.monthly.contains(where: \.onProphylaxis) { parts.append("puna boja: uz profilaksu") }
+        return parts.joined(separator: " · ")
+    }
+
+    // MARK: Pieces
+
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(ND.F.fixed(11, .semibold)).foregroundStyle(ND.C.cardMuted)
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
     private func stat(_ value: String, _ key: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(value).font(.custom(ND.F.anton, fixedSize: 22))
+            Text(value).font(.custom(ND.F.anton, fixedSize: 22)).lineLimit(1).minimumScaleFactor(0.7)
             Text(key).font(ND.F.fixed(10)).foregroundStyle(ND.C.paperText).lineLimit(1).minimumScaleFactor(0.8)
         }
         .padding(.vertical, 8).padding(.horizontal, 10)
@@ -53,17 +125,20 @@ struct ReportPaper: View {
         .background(RoundedRectangle(cornerRadius: 12).fill(ND.C.ice))
     }
 
-    private func row(_ key: String, _ value: String) -> some View {
-        VStack(spacing: 0) {
-            Rectangle().fill(ND.C.paperLine).frame(height: 1)
-            HStack {
-                Text(key).foregroundStyle(ND.C.cardMuted)
-                Spacer()
-                Text(value).multilineTextAlignment(.trailing)
-            }
-            .font(ND.F.fixed(11))
-            .padding(.vertical, compact ? 5 : 3)
+    /// Label, a horizontal bar filled to `fraction`, and the count.
+    private func bar(_ label: String, _ fraction: Double, _ value: String) -> some View {
+        HStack(spacing: 8) {
+            Text(label).lineLimit(1).minimumScaleFactor(0.8).frame(width: compact ? 104 : 92, alignment: .leading)
+            Capsule().fill(ND.C.paperLine)
+                .frame(height: 8)
+                .overlay(alignment: .leading) {
+                    GeometryReader { g in
+                        Capsule().fill(ND.C.cobalt).frame(width: fraction > 0 ? max(8, g.size.width * min(fraction, 1)) : 0)
+                    }
+                }
+            Text(value).fontWeight(.semibold).frame(width: 36, alignment: .trailing)
         }
+        .font(ND.F.fixed(10))
     }
 }
 
@@ -116,7 +191,7 @@ struct WeeklyChart: View {
 struct ReportPDFView: View {
     let data: ReportData
     /// As many rows as fit on the page under the statistics rows.
-    private let maxRows = 12
+    private let maxRows = 10
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
