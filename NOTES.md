@@ -55,6 +55,7 @@ Svi brojevi se računaju iz podataka i slažu se sa `expected_stats`:
 - Prepoznavač piše vrijeme i sate ciframa („od 7:30“, „5 h“); pravila to sada čitaju.
 - U simulatoru prepoznavanje „na uređaju“ za hr-HR prijavljuje podršku, ali se ne pokrene („Failed to initialize recognizer“); testirati na telefonu.
 - Nazivi lijekova se loše prepoznaju (sintetički snimak: „sumatriptan“ → „suma“). Dodate su kontekstne riječi (`contextualStrings`: lijekovi iz rječnika, „aura“, „šestica“ …); na tom snimku nisu pomogle, za pravi glas nije izmjereno.
+- Pravila zato dopunjuju skraćen naziv lijeka kad dolazi odmah poslije „uzela/popila sam“ i kad je jedinstven početak naziva iz rječnika od najmanje 4 slova („uzela sam suma“ → sumatriptan, „popio sam riza“ → rizatriptan). Bez takvog glagola ništa se ne dopunjuje (npr. „šumu“).
 - iOS 26 `SpeechAnalyzer`: `DictationTranscriber` podržava `hr_HR`, `SpeechTranscriber` ne. Isproban na iPhoneu 14 istim snimkom: tekst je isti kao sa `SFSpeechRecognizer` („od 7:30“, „suma“), za isto vrijeme (~15,8 s za 15,7 s zvuka). Prednost mu je samo to što sam javlja kraj rečenice, a traži preuzimanje modela (na telefonu je preuzet tokom testa), pa zamjena trenutno ništa ne poboljšava i nije urađena.
 
 ## Šta ne radi u simulatoru (radi rezervno rješenje)

@@ -121,6 +121,20 @@ final class ExtractorTests: XCTestCase {
         XCTAssertEqual(d.triggers, ["malo sna"])
     }
 
+    /// The recognizer can cut a drug name ("sumatriptan" → "suma"). After "uzela/popila sam" a unique
+    /// dictionary prefix of at least 4 letters is completed; elsewhere it is not.
+    func testTruncatedMedicationAfterTakeVerb() {
+        let now = Self.date("2026-11-15T07:35")
+        let x = RuleBasedExtractor()
+        XCTAssertEqual(x.extractSync("Aura u lijevom oku od 7:30. Uzela sam suma. Noćas sam spavala 5 h.", now: now).medications.map(\.name), ["sumatriptan"])
+        XCTAssertEqual(x.extractSync("Migrena od jutros, popio sam riza.", now: now).medications.map(\.name), ["rizatriptan"])
+        XCTAssertEqual(x.extractSync("Migrena od jutros, uzela sam suma od 50 mg.", now: now).medications.first?.dose, "50 mg")
+        // No take verb before it: not a medication.
+        XCTAssertEqual(x.extractSync("Glavobolja poslije šetnje kroz šumu.", now: now).medications, [])
+        // Too short or ambiguous prefixes are not completed.
+        XCTAssertEqual(x.extractSync("Glavobolja, uzela sam tri.", now: now).medications, [])
+    }
+
     func testMedicationInflection() {
         let dict = MedicationDictionary.shared
         XCTAssertEqual(dict.match(token: "sumatriptanom")?.inn, "sumatriptan")
