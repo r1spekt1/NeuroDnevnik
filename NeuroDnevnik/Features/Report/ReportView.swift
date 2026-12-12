@@ -117,6 +117,7 @@ struct ReportOverview: View {
                 if let i = data.insights.intensity {
                     FieldRow(label: "Jačina prije / od profilakse", value: "\(Fmt.decimal(i.before)) → \(Fmt.decimal(i.after))")
                 }
+                ForEach(data.patternRows, id: \.key) { FieldRow(label: $0.key, value: $0.value) }
             }
         }
     }

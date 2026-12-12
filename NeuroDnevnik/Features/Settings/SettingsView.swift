@@ -95,7 +95,7 @@ struct SettingsView: View {
             Button("Učitaj", role: .destructive) { loadDemo() }
             Button("Otkaži", role: .cancel) {}
         } message: {
-            Text("Svi postojeći zapisi biće zamijenjeni demo podacima (Ana, 14 napada).")
+            Text("Svi postojeći zapisi biće zamijenjeni demo podacima (Ana, 6 mjeseci zapisa).")
         }
         .confirmationDialog("Obrisati sve podatke?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Obriši sve", role: .destructive) { deleteAll() }

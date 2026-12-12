@@ -28,6 +28,17 @@ For each attack `a` on day `d`:
 
 On the seed data the engine must output exactly: SAN 11 od 14, PRITISAK 6 od 14, TERAPIJA 9 od 12 (sumatriptan), INTENZITET 6,8 → 5,8. Write these as unit tests against `expected_stats` in `demo_seed.json`.
 
+## Patterns (deeper statistics)
+
+Computed by `InsightsEngine.compute` over the same window as the cards, except the month trend on Insights, which always looks 6 months back. All are counts from the diary, not percentages. On Insights they come after the four cards; the filters show them under: San (pair), Vrijeme (part of day, weekday, pair), Terapija (months, medications). The report lists them as rows.
+
+- **PO MJESECIMA:** attacks and mean intensity per calendar month; a leading partial month is dropped (as for weekly buckets). Months from the start of prophylaxis are solid. Seed, 6 months: jun–nov `5,5,3,3,4,6`, intensity `7,0 7,0 7,3 6,7 6,0 5,7`.
+- **LIJEKOVI:** every acute medication, „{helped} od {taken}“, most taken first (the first one is the TERAPIJA card). Shown when there are at least two. Seed, 3 months: sumatriptan 9 od 12, ibuprofen 2 od 2.
+- **DOBA DANA:** start time in 6-hour parts (noć 0–6, jutro 6–12, popodne 12–18, veče 18–24); the card names the most frequent part. Seed, 3 months: `0,7,6,1` → „7 od 14 napada počinje ujutru“.
+- **DAN U SEDMICI:** start weekday, Monday first. Seed, 3 months: `2,0,1,9,1,0,1` → „9 od 14 … u četvrtak“.
+- **ZAJEDNO:** for each attack, the set of factors = „malo sna“ (sleep < 6 h), „pad pritiska“ (drop > 5 hPa, or reported „promjena vremena“) and the other reported triggers; the pair present before the most attacks (at least 2). Seed, 3 months: malo sna + pad pritiska, 6 od 14.
+- **TRAJANJE:** mean duration per attack type (known durations only), shown when there are at least two types. Seed, 3 months: migrena 4,4 h (8), sa aurom 6 h (4), glavobolja 2 h (2).
+
 ## Calendar colors
 
 - blaga (mild): intensity 1–4 → `#2F4A63`
