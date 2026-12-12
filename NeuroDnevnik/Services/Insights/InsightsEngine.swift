@@ -85,6 +85,12 @@ nonisolated enum InsightsEngine {
         let meanHours: Double
     }
 
+    /// How many attacks had a factor (measured or reported).
+    struct FactorCount: Sendable {
+        let name: String
+        let count: Int
+    }
+
     /// Two factors (measured or reported) present together before the same attacks.
     struct TriggerPair: Sendable {
         let first: String
@@ -122,6 +128,8 @@ nonisolated enum InsightsEngine {
         /// Counts Monday … Sunday.
         let weekdays: [Int]
         let durationByType: [TypeDuration]
+        /// Every factor, most frequent first.
+        let factorCounts: [FactorCount]
         let triggerPair: TriggerPair?
         let monthly: [MonthBucket]
 
@@ -172,6 +180,10 @@ nonisolated enum InsightsEngine {
             .map { name, list in MedicationInsight(name: name, taken: list.count, helped: list.filter(\.effect.helped).count) }
             .sorted { a, b in a.taken != b.taken ? a.taken > b.taken : a.name < b.name }
 
+        let factorSets = attacks.map {
+            factors(reported: $0.triggers, shortSleep: afterShortNight($0), pressureDrop: onDropDay($0))
+        }
+
         // Intensity before / from the start of prophylaxis
         var intensity: IntensityInsight?
         if let since = prophylaxisSince, since > from, since < to {
@@ -189,9 +201,8 @@ nonisolated enum InsightsEngine {
                       dayParts: counts(attacks, buckets: DayPart.allCases.count, slot: dayPart),
                       weekdays: counts(attacks, buckets: 7, slot: weekday),
                       durationByType: durationByType(attacks),
-                      triggerPair: topPair(attacks.map {
-                          factors(reported: $0.triggers, shortSleep: afterShortNight($0), pressureDrop: onDropDay($0))
-                      }),
+                      factorCounts: factorCounts(factorSets),
+                      triggerPair: topPair(factorSets),
                       monthly: monthly(attacks, from: from, to: to, prophylaxisSince: prophylaxisSince))
     }
 
@@ -239,6 +250,12 @@ nonisolated enum InsightsEngine {
         if shortSleep { out.insert("malo sna") }
         if pressureDrop { out.insert("pad pritiska") }
         return out
+    }
+
+    static func factorCounts(_ factors: [Set<String>]) -> [FactorCount] {
+        Dictionary(grouping: factors.flatMap { $0 }, by: { $0 })
+            .map { FactorCount(name: $0.key, count: $0.value.count) }
+            .sorted { a, b in a.count != b.count ? a.count > b.count : a.name < b.name }
     }
 
     /// The pair of factors seen together before the most attacks (at least 2).

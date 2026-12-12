@@ -101,7 +101,7 @@ struct InsightsView: View {
             card("PO MJESECIMA", fill: ND.C.cobalt,
                  key: prophylaxis.map { "Napadi i prosječan intenzitet po mjesecu. Puna boja: uz \($0.name)." }
                     ?? "Napadi i prosječan intenzitet po mjesecu.") {
-                Columns(columns: trend.enumerated().map { i, m in
+                ColumnChart(columns: trend.enumerated().map { i, m in
                     .init(id: i, label: Fmt.monthShort(m.start),
                           value: m.count, note: m.meanIntensity.map(Fmt.decimal) ?? "—",
                           solid: prophylaxis == nil || m.onProphylaxis)
@@ -120,7 +120,7 @@ struct InsightsView: View {
         if shows(.weather), let peak = InsightsEngine.Peak(r.dayParts) {
             card("DOBA DANA", number: "\(peak.count) od \(r.attackCount)", fill: ND.C.jade,
                  key: "napada počinje \(InsightsEngine.DayPart(rawValue: peak.index)!.when)") {
-                Columns(columns: InsightsEngine.DayPart.allCases.map {
+                ColumnChart(columns: InsightsEngine.DayPart.allCases.map {
                     .init(id: $0.rawValue, label: $0.title, value: r.dayParts[$0.rawValue])
                 })
             }
@@ -128,7 +128,7 @@ struct InsightsView: View {
         if shows(.weather), let peak = InsightsEngine.Peak(r.weekdays) {
             card("DAN U SEDMICI", number: "\(peak.count) od \(r.attackCount)", fill: ND.C.ice, light: true,
                  key: "napada počinje u \(Fmt.weekdaysAccusative[peak.index])") {
-                Columns(columns: r.weekdays.enumerated().map { i, n in
+                ColumnChart(columns: r.weekdays.enumerated().map { i, n in
                     .init(id: i, label: Fmt.weekdaysLetter[i], value: n)
                 }, color: ND.C.cobalt)
             }
@@ -207,40 +207,6 @@ struct InsightsView: View {
                 .fill(solid ? Color.white : Color.white.opacity(0.4))
                 .frame(width: max(12, 200 * CGFloat(value) / CGFloat(max(total, 1))), height: 12)
             Text("\(value)").font(ND.F.body(12, .bold, relativeTo: .caption))
-        }
-    }
-}
-
-/// Small column chart: count above each column, label (and an optional note) below.
-private struct Columns: View {
-    struct Column: Identifiable {
-        let id: Int
-        let label: String
-        let value: Int
-        var note: String? = nil
-        var solid = true
-    }
-
-    let columns: [Column]
-    var color: Color = .white
-    private let maxHeight: CGFloat = 64
-
-    var body: some View {
-        let top = CGFloat(max(columns.map(\.value).max() ?? 0, 1))
-        HStack(alignment: .bottom, spacing: 6) {
-            ForEach(columns) { c in
-                VStack(spacing: 4) {
-                    Text("\(c.value)").font(ND.F.body(12, .bold, relativeTo: .caption))
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(color.opacity(c.solid ? 1 : 0.4))
-                        .frame(height: max(3, maxHeight * CGFloat(c.value) / top))
-                    Text(c.label).font(ND.F.body(12, relativeTo: .caption)).lineLimit(1).minimumScaleFactor(0.8)
-                    if let note = c.note {
-                        Text(note).font(ND.F.body(11, relativeTo: .caption2)).opacity(0.85)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-            }
         }
     }
 }

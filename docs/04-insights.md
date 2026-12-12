@@ -30,7 +30,7 @@ On the seed data the engine must output exactly: SAN 11 od 14, PRITISAK 6 od 14,
 
 ## Patterns (deeper statistics)
 
-Computed by `InsightsEngine.compute` over the same window as the cards, except the month trend on Insights, which always looks 6 months back. All are counts from the diary, not percentages. On Insights they come after the four cards; the filters show them under: San (pair), Vrijeme (part of day, weekday, pair), Terapija (months, medications). The report lists them as rows.
+Computed by `InsightsEngine.compute` over the same window as the cards, except the month trend on Insights, which always looks 6 months back. All are counts from the diary, not percentages. On Insights they come after the four cards; the filters show them under: San (pair), Vrijeme (part of day, weekday, pair), Terapija (months, medications). The report shows them as small charts (see Report).
 
 - **PO MJESECIMA:** attacks and mean intensity per calendar month; a leading partial month is dropped (as for weekly buckets). Months from the start of prophylaxis are solid. Seed, 6 months: jun–nov `5,5,3,3,4,6`, intensity `7,0 7,0 7,3 6,7 6,0 5,7`.
 - **LIJEKOVI:** every acute medication, „{helped} od {taken}“, most taken first (the first one is the TERAPIJA card). Shown when there are at least two. Seed, 3 months: sumatriptan 9 od 12, ibuprofen 2 od 2.
@@ -53,4 +53,13 @@ Computed by `InsightsEngine.compute` over the same window as the cards, except t
 
 ## Report numbers
 
-For the chosen period (1/3/6 months): attack count, mean intensity, count of the acute medication, weekly counts (Mon–Sun buckets, Swift Charts bars), prophylaxis name, top triggers (most frequent of reported triggers + "malo sna" / "pad pritiska" if the corresponding card is shown), mean duration in hours (one decimal) over attacks with known duration.
+For the chosen period (1/3/6 months), as charts with little text (the same `ReportPaper` is the in-app preview in one column and the A4 PDF in two columns):
+
+- tiles: attack count, mean intensity, mean duration in hours (one decimal, known durations only), count of the most used acute medication;
+- weekly counts (Mon–Sun buckets, Swift Charts bars);
+- columns: attacks and mean intensity per month (solid from the start of prophylaxis), part of day, weekday;
+- bars: „Uz napad“ = `factorCounts` (how many attacks had „malo sna“, „pad pritiska“ or a reported trigger, at most 4), „Lijek pomogao“ (helped / taken), „Trajanje po tipu“;
+- one line: prophylaxis name and start, intensity before → after;
+- PDF only: the table of the last 10 attacks (older ones are counted), so the page with its disclaimer always fits on one A4 sheet.
+
+The QR code stays a short text summary (a PDF of ~30 KB does not fit in a QR code); it includes the top triggers (most frequent of reported triggers + "malo sna" / "pad pritiska" if the corresponding card is shown).

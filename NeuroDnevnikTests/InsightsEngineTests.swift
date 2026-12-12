@@ -144,17 +144,21 @@ final class InsightsEngineTests: XCTestCase {
         XCTAssertEqual(m.map(\.onProphylaxis), [false, false, false, false, true, true])
     }
 
-    func testReportPatternRows() throws {
+    func testFactorCounts() {
+        XCTAssertEqual(result.factorCounts.map(\.name), ["malo sna", "pad pritiska"])
+        XCTAssertEqual(result.factorCounts.map(\.count), [11, 6])     // same as the SAN and PRITISAK cards
+        let six = compute(months: 6).factorCounts.prefix(3)
+        XCTAssertEqual(six.map(\.name), ["malo sna", "pad pritiska", "menstruacija"])
+        XCTAssertEqual(six.map(\.count), [21, 12, 4])
+    }
+
+    func testReportSummaryForQR() throws {
         let plans = try container.mainContext.fetch(FetchDescriptor<TherapyPlan>())
-        let data = ReportService.makeData(attacks: attacks, contexts: days, plans: plans,
-                                          patient: "Ana P.", months: 3, today: AppState.demoStart)
-        let rows = Dictionary(uniqueKeysWithValues: data.patternRows.map { ($0.key, $0.value) })
-        XCTAssertEqual(rows["Po mjesecu (intenzitet)"], "sep 3 (6,7) · okt 4 (6,0) · nov 6 (5,7)")
-        XCTAssertEqual(rows["Početak napada"], "noć 0 · jutro 7 · popodne 6 · veče 1")
-        XCTAssertEqual(rows["Najčešći dan"], "četvrtak (9 od 14)")
-        XCTAssertEqual(rows["Lijek: pomogao / uzet"], "sumatriptan 9/12 · ibuprofen 2/2")
-        XCTAssertEqual(rows["Okidači zajedno"], "malo sna + pad pritiska (6 od 14)")
-        XCTAssertEqual(rows["Trajanje po tipu"], "migrena 4,4 h · migrena sa aurom 6 h · glavobolja 2 h")
+        let summary = ReportService.makeData(attacks: attacks, contexts: days, plans: plans,
+                                             patient: "Ana P.", months: 3, today: AppState.demoStart).summary
+        XCTAssertTrue(summary.contains("Napada: 14; prosj. intenzitet 6,1/10; prosj. trajanje 4,5 h"))
+        XCTAssertTrue(summary.contains("Česti okidači: malo sna, pad pritiska"))
+        XCTAssertTrue(summary.hasSuffix("Zapažanja iz dnevnika, nisu dijagnoza."))
     }
 
     func testFactorsFoldWeatherIntoPressure() {
