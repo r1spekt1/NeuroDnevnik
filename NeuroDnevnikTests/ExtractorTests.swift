@@ -1,0 +1,108 @@
+import XCTest
+@testable import NeuroDnevnik
+
+/// Field-level accuracy of the rule-based extractor on data/test_utterances.json.
+final class ExtractorTests: XCTestCase {
+    struct File: Decodable { let cases: [Case] }
+    struct Case: Decodable {
+        let id: String
+        let now: String
+        let text: String
+        let expected: Expected
+    }
+    struct Expected: Decodable {
+        struct Med: Decodable { let name: String; let dose: String?; let effect: String? }
+        let type: String?
+        let start: String?
+        let intensity: Int?
+        let duration_minutes: Int?
+        let aura: Bool
+        let symptoms: [String]
+        let medications: [Med]
+        let triggers: [String]
+        let entered_by: String?
+    }
+
+    static func loadCases() throws -> [Case] {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "test_utterances", withExtension: "json"))
+        return try JSONDecoder().decode(File.self, from: Data(contentsOf: url)).cases
+    }
+
+    static func date(_ s: String) -> Date {
+        let f = DateFormatter()
+        f.calendar = AppCalendar.calendar
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = AppCalendar.calendar.timeZone
+        f.dateFormat = "yyyy-MM-dd'T'HH:mm"
+        return f.date(from: s)!
+    }
+
+    /// Compares one draft with the expected record; returns the names of the wrong fields.
+    static func wrongFields(_ d: AttackDraft, _ e: Expected) -> [String] {
+        var wrong: [String] = []
+        if d.type?.rawValue != e.type { wrong.append("type") }
+        if d.start != e.start.map(date) { wrong.append("start") }
+        if d.intensity != e.intensity { wrong.append("intensity") }
+        if d.durationMinutes != e.duration_minutes { wrong.append("duration") }
+        if d.aura != e.aura { wrong.append("aura") }
+        if Set(d.symptoms) != Set(e.symptoms) { wrong.append("symptoms") }
+        let meds = d.medications.map { "\($0.name)|\($0.dose ?? "-")" }
+        let expMeds = e.medications.map { "\($0.name)|\($0.dose ?? "-")" }
+        if Set(meds) != Set(expMeds) { wrong.append("medications") }
+        for m in e.medications {
+            if let eff = m.effect, d.medications.first(where: { $0.name == m.name })?.effect.rawValue != eff {
+                wrong.append("effect")
+            }
+        }
+        if Set(d.triggers) != Set(e.triggers) { wrong.append("triggers") }
+        if (e.entered_by ?? "patient") != d.enteredBy.rawValue { wrong.append("entered_by") }
+        return wrong
+    }
+
+    func testRuleBasedAccuracy() throws {
+        let cases = try Self.loadCases()
+        let extractor = RuleBasedExtractor()
+        let fields = ["type", "start", "intensity", "duration", "aura", "symptoms", "medications", "effect", "triggers", "entered_by"]
+        var errors: [String: Int] = [:]
+        var fullyCorrect = 0
+        for c in cases {
+            let draft = extractor.extractSync(c.text, now: Self.date(c.now))
+            let wrong = Self.wrongFields(draft, c.expected)
+            if wrong.isEmpty { fullyCorrect += 1 } else { print("[\(c.id)] wrong: \(wrong) → \(draft)") }
+            for f in wrong { errors[f, default: 0] += 1 }
+        }
+        let n = cases.count
+        print("RULES: \(fullyCorrect)/\(n) fully correct")
+        for f in fields { print("RULES \(f): \(n - errors[f, default: 0])/\(n)") }
+
+        for f in ["type", "start", "medications"] {
+            let accuracy = Double(n - errors[f, default: 0]) / Double(n)
+            XCTAssertGreaterThanOrEqual(accuracy, 0.9, "\(f) accuracy \(accuracy)")
+        }
+    }
+
+    func testNotAnAttack() throws {
+        let draft = RuleBasedExtractor().extractSync("Danas bez napada, sve ok.", now: Self.date("2026-11-29T20:00"))
+        XCTAssertFalse(draft.isAttack)
+        XCTAssertNil(draft.start)
+    }
+
+    func testDemoSentence() throws {
+        let d = RuleBasedExtractor().extractSync(
+            "Aura, cik-cak u lijevom oku od pola osam, uzela sam sumatriptan, noćas sam spavala pet sati.",
+            now: Self.date("2026-11-15T07:35"))
+        XCTAssertEqual(d.type, .migraineWithAura)
+        XCTAssertEqual(d.start, Self.date("2026-11-15T07:30"))
+        XCTAssertNil(d.intensity)
+        XCTAssertEqual(d.medications.map(\.name), ["sumatriptan"])
+        XCTAssertEqual(d.triggers, ["malo sna"])
+        XCTAssertEqual(d.reportedSleepHours, 5)
+    }
+
+    func testMedicationInflection() {
+        let dict = MedicationDictionary.shared
+        XCTAssertEqual(dict.match(token: "sumatriptanom")?.inn, "sumatriptan")
+        XCTAssertEqual(dict.match(token: "brufen")?.inn, "ibuprofen")
+        XCTAssertNil(dict.match(token: "rizatriptan").flatMap { $0.inn == "sumatriptan" ? $0 : nil })
+    }
+}
