@@ -36,9 +36,7 @@ struct ReportView: View {
                 .accessibilityLabel("QR kod")
             }
             ScrollView {
-                ReportPaper(data: data)
-                    .padding(18)
-                    .background(RoundedRectangle(cornerRadius: ND.R.paper).fill(.white))
+                ReportOverview(data: data)
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
@@ -83,6 +81,43 @@ struct ReportView: View {
             .buttonStyle(PressScaleStyle())
         } else {
             label.opacity(0.6)
+        }
+    }
+}
+
+/// The report on screen, in the app's own cards; the PDF keeps the paper layout (`ReportPaper`).
+struct ReportOverview: View {
+    let data: ReportData
+
+    var body: some View {
+        VStack(spacing: 10) {
+            SummaryTile(label: data.patient, value: data.periodText)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                NumberTile(number: "\(data.insights.attackCount)", key: "napada", fill: ND.C.jade, numberSize: 36, height: 104)
+                NumberTile(number: data.meanIntensityText, key: "prosječna jačina", fill: ND.C.lilac, numberSize: 36, height: 104)
+                if let m = data.insights.medication {
+                    NumberTile(number: "\(m.taken)×", key: m.name, fill: ND.C.cobalt, numberSize: 36, height: 104)
+                }
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                Text("NAPADI PO SEDMICI")
+                    .font(ND.F.body(11, .bold, relativeTo: .caption2))
+                    .tracking(0.8)
+                    .foregroundStyle(ND.C.ice)
+                WeeklyChart(weeks: data.insights.weekly, dark: true)
+                    .frame(height: 110)
+            }
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: ND.R.card).fill(ND.C.surface))
+            WhiteCard {
+                FieldRow(label: "Profilaksa", value: data.prophylaxis, placeholder: "Nema", showDivider: false)
+                FieldRow(label: "Česti okidači", value: data.insights.topTriggers.isEmpty ? nil : data.triggersText, placeholder: "—")
+                FieldRow(label: "Prosječno trajanje", value: data.meanDurationText)
+                if let i = data.insights.intensity {
+                    FieldRow(label: "Jačina prije / od profilakse", value: "\(Fmt.decimal(i.before)) → \(Fmt.decimal(i.after))")
+                }
+            }
         }
     }
 }

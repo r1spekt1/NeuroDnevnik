@@ -62,8 +62,8 @@ struct CalendarView: View {
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
             ForEach(["P", "U", "S", "Č", "P", "S", "N"].indices, id: \.self) { i in
                 Text(["P", "U", "S", "Č", "P", "S", "N"][i])
-                    .font(ND.F.body(12, .semibold, relativeTo: .caption))
-                    .foregroundStyle(ND.C.muted)
+                    .font(ND.F.body(12, .bold, relativeTo: .caption))
+                    .foregroundStyle(ND.C.ice)
                     .frame(maxWidth: .infinity)
                     .padding(.bottom, 4)
             }
