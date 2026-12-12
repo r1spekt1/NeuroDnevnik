@@ -80,9 +80,9 @@ struct SettingsView: View {
                         Text("Svi podaci ostaju na telefonu.")
                             .font(ND.F.body(16, .semibold))
                         Text("Zapažanja iz dnevnika, nisu dijagnoza. Napad duži od 5 minuta: pozovi 124.")
-                            .font(ND.F.body(14)).foregroundStyle(ND.C.cardMuted).padding(.top, 6)
+                            .font(ND.F.body(15)).padding(.top, 6)
                         Text("Verzija \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
-                            .font(ND.F.body(12)).foregroundStyle(ND.C.cardMuted).padding(.top, 10)
+                            .font(ND.F.body(13)).padding(.top, 10)
                     }
                 }
             }

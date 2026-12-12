@@ -46,10 +46,7 @@ struct InsightsView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(RoundedRectangle(cornerRadius: ND.R.card).fill(ND.C.ice))
                 }
-                Text("Zapažanja iz dnevnika, nisu dijagnoza.")
-                    .font(ND.F.body(13, relativeTo: .footnote))
-                    .foregroundStyle(ND.C.muted)
-                    .lineSpacing(3)
+                NoteCard(text: "Zapažanja iz dnevnika, nisu dijagnoza.")
             }
             .padding(.horizontal, ND.S.screenH)
             .padding(.top, 8)
@@ -99,8 +96,7 @@ struct InsightsView: View {
         let trend = trend
         if shows(.therapy), trend.count > 1 {
             card("PO MJESECIMA", fill: ND.C.cobalt,
-                 key: prophylaxis.map { "Napadi i prosječan intenzitet po mjesecu. Puna boja: uz \($0.name)." }
-                    ?? "Napadi i prosječan intenzitet po mjesecu.") {
+                 key: prophylaxis.map { "Puna boja: uz \($0.name)." }) {
                 Columns(columns: trend.enumerated().map { i, m in
                     .init(id: i, label: Fmt.monthShort(m.start),
                           value: m.count, note: m.meanIntensity.map(Fmt.decimal) ?? "—",
@@ -138,7 +134,7 @@ struct InsightsView: View {
                  key: "napada uz \(p.first) i \(p.second) istog dana") { EmptyView() }
         }
         if filter == .all, r.durationByType.count > 1 {
-            card("TRAJANJE", fill: ND.C.jade, key: "Prosječno trajanje po tipu napada.") {
+            card("TRAJANJE", fill: ND.C.jade) {
                 VStack(spacing: 8) {
                     ForEach(r.durationByType, id: \.type) { d in
                         row("\(d.type.title) (\(d.count))", Fmt.hours(d.meanHours) + " h")
@@ -150,17 +146,19 @@ struct InsightsView: View {
 
     /// Full-width insight card: label, optional big number, one-line key, then the content.
     private func card<Content: View>(_ label: String, number: String? = nil, fill: Color, light: Bool = false,
-                                     key: String, @ViewBuilder content: () -> Content) -> some View {
+                                     key: String? = nil, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label).font(ND.F.body(11, .bold, relativeTo: .caption2)).tracking(0.8).opacity(0.85)
             if let number {
                 Text(number).font(ND.F.display(40)).padding(.top, 8)
             }
-            Text(key)
-                .font(ND.F.body(15))
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
+            if let key {
+                Text(key)
+                    .font(ND.F.body(15))
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+            }
             content().padding(.top, 14)
         }
         .foregroundStyle(light ? ND.C.graphite : .white)

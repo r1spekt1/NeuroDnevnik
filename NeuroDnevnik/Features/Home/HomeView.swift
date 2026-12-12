@@ -27,14 +27,11 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: ND.S.gap) {
-                HStack {
-                    Text(Fmt.weekdayDayMonth(now))
-                        .font(ND.F.body(17, .semibold, relativeTo: .headline))
-                        .foregroundStyle(ND.C.text)
+                HStack(alignment: .center) {
+                    DisplayTitle(text: "Tvoj dan")
                     Spacer()
                     Avatar(initial: app.initial) { path.append(.settings) }
                 }
-                DisplayTitle(text: "Tvoj dan")
                 DashedRule()
                 navigation
                 tiles
@@ -123,10 +120,7 @@ struct HomeView: View {
                 .foregroundStyle(ND.C.ice)
                 .padding(.top, 4)
             if recent.isEmpty {
-                Text("Još nema zapisa. Kad napad krene, dodirni dugme ispod.")
-                    .font(ND.F.body(16))
-                    .foregroundStyle(ND.C.muted)
-                    .padding(.vertical, 16)
+                NoteCard(text: "Još nema zapisa. Kad napad krene, dodirni dugme ispod.", icon: "mic.fill")
             } else {
                 ForEach(recent) { a in
                     Button { path.append(.attack(a.id)) } label: {

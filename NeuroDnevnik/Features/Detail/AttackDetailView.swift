@@ -22,7 +22,7 @@ struct AttackDetailView: View {
             } else {
                 VStack(alignment: .leading) {
                     TopBar()
-                    Text("Zapis više ne postoji.").font(ND.F.body(17)).foregroundStyle(ND.C.muted)
+                    NoteCard(text: "Zapis više ne postoji.")
                     Spacer()
                 }
                 .padding(.horizontal, ND.S.screenH)

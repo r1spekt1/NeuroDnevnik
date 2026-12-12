@@ -103,11 +103,13 @@ struct FieldEditSheet: View {
                 }
             }
             HStack {
-                Text("1–4 blaga").font(ND.F.body(13)).foregroundStyle(ND.C.muted)
-                Spacer()
-                Text("5–7 srednja").font(ND.F.body(13)).foregroundStyle(ND.C.muted)
-                Spacer()
-                Text("8–10 jaka").font(ND.F.body(13)).foregroundStyle(ND.C.muted)
+                ForEach([("1–4 blaga", ND.C.mild), ("5–7 srednja", ND.C.cobalt), ("8–10 jaka", ND.C.ice)], id: \.0) { item in
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 4).fill(item.1).frame(width: 14, height: 14)
+                        Text(item.0).font(ND.F.body(13, .semibold)).foregroundStyle(ND.C.text)
+                    }
+                    if item.0 != "8–10 jaka" { Spacer() }
+                }
             }
             if draft.intensity != nil {
                 Button("Ukloni") { draft.intensity = nil }

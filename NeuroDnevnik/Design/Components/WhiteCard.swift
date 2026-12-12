@@ -73,8 +73,8 @@ struct AttackRow: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Text(meta)
-                    .font(ND.F.body(13, relativeTo: .footnote))
-                    .foregroundStyle(ND.C.muted)
+                    .font(ND.F.body(14, .semibold, relativeTo: .footnote))
+                    .foregroundStyle(ND.C.ice)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")

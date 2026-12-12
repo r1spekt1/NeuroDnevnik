@@ -54,7 +54,7 @@ struct QuickEntryView: View {
             if vm.showsTimer { Waveform(bars: vm.bars, count: QuickEntryViewModel.barCount) }
             transcriptCard
             if let notice = vm.notice {
-                Text(notice).font(ND.F.body(13)).foregroundStyle(ND.C.muted)
+                NoteCard(text: notice, icon: "mic.slash.fill")
             }
             Spacer(minLength: 0)
             bottomControls
