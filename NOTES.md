@@ -58,6 +58,36 @@ Svi brojevi se računaju iz podataka i slažu se sa `expected_stats`:
 - Pravila zato dopunjuju skraćen naziv lijeka kad dolazi odmah poslije „uzela/popila sam“ i kad je jedinstven početak naziva iz rječnika od najmanje 4 slova („uzela sam suma“ → sumatriptan, „popio sam riza“ → rizatriptan). Bez takvog glagola ništa se ne dopunjuje (npr. „šumu“).
 - iOS 26 `SpeechAnalyzer`: `DictationTranscriber` podržava `hr_HR`, `SpeechTranscriber` ne. Isproban na iPhoneu 14 istim snimkom: tekst je isti kao sa `SFSpeechRecognizer` („od 7:30“, „suma“), za isto vrijeme (~15,8 s za 15,7 s zvuka). Prednost mu je samo to što sam javlja kraj rečenice, a traži preuzimanje modela (na telefonu je preuzet tokom testa), pa zamjena trenutno ništa ne poboljšava i nije urađena.
 
+### Eksperiment: WhisperKit (branch `experiment/whisperkit`, nije u `main`)
+
+- `WhisperKitSpeechService` (WhisperKit 1.1.1, Whisper preko Core ML) stoji iza istog `SpeechService` protokola. Prekidač je jedan: launch argument / UserDefaults `-whisperModel <model>` (npr. `openai_whisper-base`); bez njega radi Apple. Pregledi nisu dirani. Jezik `hr`; prompt su iste riječi kao Apple `contextualStrings` (prvo lijekovi), skraćene na 111 tokena koliko WhisperKit prima (u prompt stanu triptani, ibuprofen/brufen, naproksen, diklofenak, paracetamol; kafetin i antiepileptici ne).
+- Ništa se ne preuzima u aplikaciji: model (Core ML + `tokenizer.json`/`tokenizer_config.json`) se sa Maca kopira u `Documents/whisperkit/<model>` (`xcrun devicectl device copy to --domain-type appDataContainer …`). Radi bez mreže.
+- Whisper nije prepoznavač „uživo“: zvuk se snima pa se prepisuje tek na „Završi“, pa za vrijeme govora nema teksta na ekranu.
+- Mjerenje (iPhone 14, iOS 27.2.1, Release build): isti sintetički snimak sa pauzama kao za `DictationTranscriber` (glas Lana, 16 kHz) + 5 rečenica iz `data/test_utterances.json` (t02, t04, t06, t10, t14), 7 naziva lijekova ukupno. Apple dobija zvuk u realnom tempu (kao mikrofon), Whisper cio snimak; „kašnjenje“ je od kraja zvuka do teksta. Privremeni test nije u repozitorijumu.
+
+| Prepoznavač | Lijek tačno napisan (od 7) | Pravila: lijek tačan (od 6 rečenica) | Pravila: tip / početak tačni (od 6) | Kašnjenje poslije govora | Učitavanje modela | Model na disku | Memorija aplikacije (vrh) |
+|---|---|---|---|---|---|---|---|
+| Apple `SFSpeechRecognizer` hr-HR | 4 | 4 | 6 / 4 | 0,03–0,09 s (tekst uživo) | — | — (sistemski) | ~20 MB (prepoznavanje je u sistemskom procesu) |
+| Whisper base | 1 | 1 | 3 / 3 | 0,2 s | ~9 s | 142 MB | ~90 MB |
+| Whisper base + prompt | 4 | 4 | 5 / 3 | 0,8–1,0 s | ~9 s | 142 MB | ~90 MB |
+| Whisper small | 2 | 4 | 5 / 5 | 0,5–1,5 s | ~29 s | 466 MB | ~100 MB |
+| Whisper small + prompt | 5 | 4 | 5 / 4 | 2,4–2,8 s | ~29 s | 466 MB | ~100 MB |
+| Whisper large-v3-turbo (632 MB) | 3 | 3 | 6 / 6 | 1,1–1,8 s | 225–232 s | 618 MB | ~210 MB |
+| Whisper large-v3-turbo + prompt | 5 | 4 | 6 / 6 | 3,2–4,3 s | 225–232 s | 618 MB | ~210 MB |
+
+„Pravila: lijek tačan“ znači da `RuleBasedExtractor` izdvoji sve lijekove iz rečenice; t06 („brufen … i kafetin“) se računa kao netačna kad nedostaje kafetin. Učitavanje se ponavlja pri svakom pokretanju aplikacije (Core ML keš nije pomogao između pokretanja: base ~9 s, small ~29–30 s, turbo 225–232 s u svakom od ponovljenih mjerenja). Turbo se u jednom od tri pokretanja srušio tokom učitavanja. U aplikaciji se model učita jednom po pokretanju i čuva. Aplikacija sa WhisperKitom je 6,8 MB umjesto 4,1 MB (bez modela).
+
+Transkripti prve rečenice (sa pauzama):
+
+- Apple: „Aura u lijevom oku od 7:30. Uzela sam suma. Noćas sam spavala 5 h.“ (lijek dopune pravila iz PR #12)
+- base + prompt: „aura, cikac u lijevom oku od pola osam, uzelasam sumatriptan, nočasam spavala 5 sati,“
+- small + prompt: „auracicicak u ljevom oku od pola osam. Uzela sam sumatriptan. Noća sam spavala pet cati.“
+- turbo + prompt: „aura, cik-cak u lijevom oku od pola osam. Uzela sam sumatriptan. Noća sam spavala pet sati.“
+
+Ostale greške: Apple „rizatriptan“ → „za“, „sumatriptan nije pomogao“ → „suma nije pomogao“ i „od devet do jedanaest“ → „10:51“; base lijepi i cijepa riječi („bolime li jeva strana“, „Uzelasam“, „i buprofen“); small bez prompta „suma triptan“, „paracetam al“; turbo bez prompta „riza triptanje“ (pravila tu pogrešno nađu sumatriptan preko aliasa „triptan“). Nijedan nije prepoznao „kafetin“ osim Apple-a.
+
+**Zaključak:** Whisper sa promptom piše nazive lijekova bolje od Apple-a (small/turbo 5 od 7 prema 4 od 7), a turbo daje najčistiji tekst (tip i početak 6/6). Ali na iPhoneu 14 to košta: nema teksta uživo, 3–4 s čekanja poslije govora za turbo sa promptom, ~4 minute učitavanja pri svakom pokretanju i 0,5–0,6 GB modela koji se mora isporučiti. Base je brz, ali piše lošije od Apple-a. Za demo ostaje Apple; WhisperKit ima smisla tek uz model koji se učita u pozadini na početku aplikacije i rješenje za isporuku modela.
+
 ## Šta ne radi u simulatoru (radi rezervno rješenje)
 
 - **HealthKit:** nema podataka u simulatoru; Home pokazuje „—“ za san kad je demo datum isključen. Na telefonu traži dozvolu i čita san, puls u mirovanju i korake.

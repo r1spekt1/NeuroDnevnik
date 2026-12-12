@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		ND0000000000000000000090 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = ND0000000000000000000092 /* WhisperKit */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		ND0000000000000000000020 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -33,6 +37,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ND0000000000000000000090 /* WhisperKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -88,6 +93,7 @@
 			);
 			name = NeuroDnevnik;
 			packageProductDependencies = (
+				ND0000000000000000000092 /* WhisperKit */,
 			);
 			productName = NeuroDnevnik;
 			productReference = ND0000000000000000000030 /* NeuroDnevnik.app */;
@@ -144,6 +150,9 @@
 			);
 			mainGroup = ND0000000000000000000002;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				ND0000000000000000000091 /* XCRemoteSwiftPackageReference "WhisperKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = ND0000000000000000000003 /* Products */;
 			projectDirPath = "";
@@ -404,6 +413,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		ND0000000000000000000091 /* XCRemoteSwiftPackageReference "WhisperKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/argmaxinc/WhisperKit.git";
+			requirement = {
+				kind = exactVersion;
+				version = 1.1.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		ND0000000000000000000092 /* WhisperKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ND0000000000000000000091 /* XCRemoteSwiftPackageReference "WhisperKit" */;
+			productName = WhisperKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = ND0000000000000000000001 /* Project object */;
 }

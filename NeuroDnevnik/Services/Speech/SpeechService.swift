@@ -199,7 +199,11 @@ final class MockSpeechService: SpeechService {
 }
 
 enum SpeechServiceFactory {
+    /// Apple by default. EXPERIMENT: `-whisperModel openai_whisper-base` (launch argument or
+    /// UserDefaults) switches to WhisperKit with that model.
     static func make() -> any SpeechService {
-        UserDefaults.standard.bool(forKey: "mockSpeech") ? MockSpeechService() : AppleSpeechService()
+        if UserDefaults.standard.bool(forKey: "mockSpeech") { return MockSpeechService() }
+        if let model = UserDefaults.standard.string(forKey: "whisperModel") { return WhisperKitSpeechService(model: model) }
+        return AppleSpeechService()
     }
 }
