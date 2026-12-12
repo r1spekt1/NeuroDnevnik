@@ -5,16 +5,21 @@ struct Avatar: View {
     var action: (() -> Void)? = nil
 
     var body: some View {
-        Button { action?() } label: {
-            Text(initial)
-                .font(ND.F.body(16, .bold))
-                .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(ND.C.lilac))
+        if let action {
+            Button(action: action) { circle }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Podešavanja")
+        } else {
+            circle.accessibilityHidden(true)
         }
-        .buttonStyle(.plain)
-        .disabled(action == nil)
-        .accessibilityLabel("Podešavanja")
+    }
+
+    private var circle: some View {
+        Text(initial)
+            .font(ND.F.body(16, .bold))
+            .foregroundStyle(.white)
+            .frame(width: 40, height: 40)
+            .background(Circle().fill(ND.C.lilac))
     }
 }
 

@@ -18,7 +18,10 @@ struct HomeView: View {
     }
     private var prophylaxis: TherapyPlan? { plans.first { $0.isProphylaxis } }
     private var recent: [Attack] {
-        attacks.filter { $0.date <= now }.sorted { $0.date > $1.date }.prefix(3).map { $0 }
+        // The demo clock starts at 07:12, before the seeded 07:30 attack: hide seeded attacks
+        // that have not happened yet; the user's own entries always show.
+        attacks.filter { $0.extractor != "demo" || $0.date <= now }
+            .sorted { $0.date > $1.date }.prefix(3).map { $0 }
     }
 
     var body: some View {
@@ -49,7 +52,7 @@ struct HomeView: View {
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) { bottomBar }
         .background(ND.C.bg.ignoresSafeArea())
-        .overlay(alignment: .top) { toast }
+        .overlay(alignment: .bottom) { toast.padding(.bottom, 190) }
         .fullScreenCover(isPresented: $showEntry) {
             QuickEntryView()
         }
@@ -169,8 +172,7 @@ struct HomeView: View {
                 .foregroundStyle(.white)
                 .padding(.vertical, 10).padding(.horizontal, 18)
                 .background(Capsule().fill(ND.C.jade))
-                .padding(.top, 8)
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }
 
